@@ -1,0 +1,239 @@
+{
+ "baseline_pr_auc": 0.681802,
+ "baseline_best_epoch": 97.0,
+ "baseline_epochs": 100,
+ "journey": [
+  {
+   "label": "Baseline (ตั้งค่าตาม Week 12, เทรนใหม่)",
+   "pr_auc": 0.681802
+  },
+  {
+   "label": "+ Feature engineering",
+   "pr_auc": 0.773118
+  },
+  {
+   "label": "+ 64-32, Adam 3e-3, batch 32, Early Stopping",
+   "pr_auc": 0.798977
+  }
+ ],
+ "tuning": [
+  {
+   "topic": "Optimizer",
+   "tried": [
+    "SGD lr 0.01",
+    "SGD+Momentum 0.9 lr 0.01",
+    "RMSprop lr 0.001",
+    "Adam lr 0.001"
+   ],
+   "best": "SGD+Momentum 0.9 lr 0.01",
+   "best_pr_auc": 0.698024
+  },
+  {
+   "topic": "Learning rate",
+   "tried": [
+    "Adam lr 0.0001",
+    "Adam lr 0.0003",
+    "Adam lr 0.001",
+    "Adam lr 0.003",
+    "Adam lr 0.01"
+   ],
+   "best": "Adam lr 0.01",
+   "best_pr_auc": 0.737141
+  },
+  {
+   "topic": "LR schedule",
+   "tried": [
+    "Constant lr 0.003",
+    "StepLR (x0.3 every 30 ep)",
+    "Cosine annealing",
+    "ReduceLROnPlateau"
+   ],
+   "best": "Constant lr 0.003",
+   "best_pr_auc": 0.724669
+  },
+  {
+   "topic": "Batch size",
+   "tried": [
+    "Batch 16",
+    "Batch 32",
+    "Batch 64",
+    "Batch 128",
+    "Batch 256"
+   ],
+   "best": "Batch 16",
+   "best_pr_auc": 0.722581
+  },
+  {
+   "topic": "Regularization",
+   "tried": [
+    "No regularization",
+    "Dropout 0.2",
+    "L2 1e-4",
+    "Batch Normalization",
+    "Early Stopping (patience 20)",
+    "Dropout + L2 + Early Stop"
+   ],
+   "best": "Batch Normalization",
+   "best_pr_auc": 0.743478
+  },
+  {
+   "topic": "Hidden layers",
+   "tried": [
+    "32-16",
+    "64-32",
+    "128-64",
+    "64-64-32"
+   ],
+   "best": "128-64",
+   "best_pr_auc": 0.748569
+  },
+  {
+   "topic": "Feature engineering",
+   "tried": [
+    "8 features (raw)",
+    "11 features (+ engineered)"
+   ],
+   "best": "11 features (+ engineered)",
+   "best_pr_auc": 0.773118
+  },
+  {
+   "topic": "Class weight",
+   "tried": [
+    "No class weight",
+    "Class weight (balanced)"
+   ],
+   "best": "No class weight",
+   "best_pr_auc": 0.681802
+  }
+ ],
+ "combined": [
+  {
+   "label": "A: FE only (32-16, Adam 1e-3, bs64)",
+   "pr_auc": 0.773118
+  },
+  {
+   "label": "B: FE + 64-32 + lr3e-3 + bs32 + ES",
+   "pr_auc": 0.798977
+  },
+  {
+   "label": "C: B + BatchNorm",
+   "pr_auc": 0.7709
+  },
+  {
+   "label": "D: C with 128-64",
+   "pr_auc": 0.768693
+  },
+  {
+   "label": "E: C + ReduceLROnPlateau",
+   "pr_auc": 0.776259
+  },
+  {
+   "label": "F: C + cosine lr1e-2 bs64",
+   "pr_auc": 0.784606
+  },
+  {
+   "label": "G: D + L2 1e-4",
+   "pr_auc": 0.76546
+  },
+  {
+   "label": "H: C + Dropout 0.1",
+   "pr_auc": 0.755844
+  },
+  {
+   "label": "I: C with SGD+Momentum",
+   "pr_auc": 0.768376
+  }
+ ],
+ "test": {
+  "never": {
+   "threshold": 0.5,
+   "recall": 0.0,
+   "precision": 0.0,
+   "f1": 0.0,
+   "pr_auc": 0.034,
+   "roc_auc": 0.5,
+   "tp": 0,
+   "fp": 0,
+   "fn": 51,
+   "tn": 1449,
+   "cost": 510.0
+  },
+  "baseline": {
+   "threshold": 0.5,
+   "recall": 0.49019607843137253,
+   "precision": 0.6756756756756757,
+   "f1": 0.5681818181818182,
+   "pr_auc": 0.6697609987701112,
+   "roc_auc": 0.9696748264523201,
+   "tp": 25,
+   "fp": 12,
+   "fn": 26,
+   "tn": 1437,
+   "cost": 272.0
+  },
+  "final_default": {
+   "threshold": 0.5,
+   "recall": 0.7058823529411765,
+   "precision": 0.8571428571428571,
+   "f1": 0.7741935483870968,
+   "pr_auc": 0.8504661580550987,
+   "roc_auc": 0.9842081760240329,
+   "tp": 36,
+   "fp": 6,
+   "fn": 15,
+   "tn": 1443,
+   "cost": 156.0
+  },
+  "final": {
+   "threshold": 0.18,
+   "recall": 0.8823529411764706,
+   "precision": 0.625,
+   "f1": 0.7317073170731707,
+   "pr_auc": 0.8504661580550987,
+   "roc_auc": 0.9842081760240329,
+   "tp": 45,
+   "fp": 27,
+   "fn": 6,
+   "tn": 1422,
+   "cost": 87.0
+  }
+ },
+ "kfold": {
+  "baseline": {
+   "f1": {
+    "mean": 0.637493454768093,
+    "std": 0.04689626644953464
+   },
+   "recall": {
+    "mean": 0.5486388384754991,
+    "std": 0.0633427052253719
+   },
+   "precision": {
+    "mean": 0.7737301541952706,
+    "std": 0.08606882187842195
+   },
+   "pr_auc": {
+    "mean": 0.7008830819166325,
+    "std": 0.08338399034285467
+   }
+  },
+  "final": {
+   "f1": {
+    "mean": 0.7530030587968731,
+    "std": 0.03512688861978421
+   },
+   "recall": {
+    "mean": 0.6525710828796127,
+    "std": 0.038127691697038134
+   },
+   "precision": {
+    "mean": 0.8915260124389819,
+    "std": 0.04262178677083392
+   },
+   "pr_auc": {
+    "mean": 0.7944822737640641,
+    "std": 0.06642499677502536
+   }
+  }
+ }
+}

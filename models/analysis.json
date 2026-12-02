@@ -1,0 +1,828 @@
+{
+ "seeds": [
+  42,
+  7,
+  123,
+  2024,
+  31337
+ ],
+ "cost": {
+  "missed_failure": 10.0,
+  "false_alarm": 1.0
+ },
+ "combos": [
+  {
+   "key": "a1",
+   "label": "(a) รวมค่าดีที่สุดทุกแถว: SGD+Momentum lr 0.01, batch 16, BatchNorm, 128-64",
+   "config": {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.0,
+    "batch_norm": true,
+    "optimizer": "sgd_momentum",
+    "lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 16,
+    "epochs": 100,
+    "early_stopping": 0,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "a1"
+   },
+   "pr_auc_mean": 0.6952745679385877,
+   "pr_auc_std": 0.0156462339353706,
+   "f1_mean": 0.6147934567789496,
+   "best_epoch_mean": 65.4,
+   "epochs_run_mean": 100.0,
+   "per_seed_pr_auc": [
+    0.7115189398985432,
+    0.6944124106057169,
+    0.7109555717653265,
+    0.6689948287628773,
+    0.6904910886604748
+   ]
+  },
+  {
+   "key": "a2",
+   "label": "(a) รวมค่าดีที่สุดทุกแถว: Adam lr 0.01, batch 16, BatchNorm, 128-64",
+   "config": {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.0,
+    "batch_norm": true,
+    "optimizer": "adam",
+    "lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 16,
+    "epochs": 100,
+    "early_stopping": 0,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "a2"
+   },
+   "pr_auc_mean": 0.6668268191890331,
+   "pr_auc_std": 0.05055142905270679,
+   "f1_mean": 0.5780796903086058,
+   "best_epoch_mean": 60.2,
+   "epochs_run_mean": 100.0,
+   "per_seed_pr_auc": [
+    0.5915730481845495,
+    0.6709861131722649,
+    0.7475637162407647,
+    0.6783131295548325,
+    0.6456980887927537
+   ]
+  },
+  {
+   "key": "b",
+   "label": "(b) โมเดลสุดท้าย: Adam 0.003, batch 32, Early Stopping, 64-32",
+   "config": {
+    "hidden": [
+     64,
+     32
+    ],
+    "dropout": 0.0,
+    "batch_norm": false,
+    "optimizer": "adam",
+    "lr": 0.003,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 32,
+    "epochs": 150,
+    "early_stopping": 25,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "b"
+   },
+   "pr_auc_mean": 0.7989774182917246,
+   "pr_auc_std": 0.020880218293225398,
+   "f1_mean": 0.7172401902538339,
+   "best_epoch_mean": 40.0,
+   "epochs_run_mean": 65.0,
+   "per_seed_pr_auc": [
+    0.82867257808513,
+    0.8062307444677231,
+    0.7978050533372245,
+    0.7637088447442419,
+    0.7984698708243034
+   ]
+  },
+  {
+   "key": "c",
+   "label": "(c) โมเดลสุดท้าย + BatchNorm",
+   "config": {
+    "hidden": [
+     64,
+     32
+    ],
+    "dropout": 0.0,
+    "batch_norm": true,
+    "optimizer": "adam",
+    "lr": 0.003,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 32,
+    "epochs": 150,
+    "early_stopping": 25,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "c"
+   },
+   "pr_auc_mean": 0.7709000472629881,
+   "pr_auc_std": 0.014240945813683773,
+   "f1_mean": 0.6964938878875169,
+   "best_epoch_mean": 39.6,
+   "epochs_run_mean": 64.6,
+   "per_seed_pr_auc": [
+    0.7775315998548831,
+    0.7476112223172264,
+    0.7670469298486059,
+    0.7710931530703796,
+    0.7912173312238457
+   ]
+  },
+  {
+   "key": "d",
+   "label": "(d) โมเดลสุดท้าย แต่ใช้ 128-64",
+   "config": {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.0,
+    "batch_norm": false,
+    "optimizer": "adam",
+    "lr": 0.003,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 32,
+    "epochs": 150,
+    "early_stopping": 25,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "d"
+   },
+   "pr_auc_mean": 0.7908360012250533,
+   "pr_auc_std": 0.015134425457184733,
+   "f1_mean": 0.6661632588554306,
+   "best_epoch_mean": 25.6,
+   "epochs_run_mean": 50.6,
+   "per_seed_pr_auc": [
+    0.7862727549829326,
+    0.7831549053169722,
+    0.7802088843379797,
+    0.8208586116870019,
+    0.78368484980038
+   ]
+  }
+ ],
+ "learning_curve": {
+  "train_loss": [
+   0.16473911670276098,
+   0.09763340278182711,
+   0.08356887766718865,
+   0.07391158584718194,
+   0.07051140174695424,
+   0.06681668723906789,
+   0.06619126848291074,
+   0.061440427039350785,
+   0.059234367093869617,
+   0.05906491734726088,
+   0.05708731442051274,
+   0.057361069909163884,
+   0.055712636813521385,
+   0.05448006087009396,
+   0.05550408116408757,
+   0.053027095462594716,
+   0.05194333963096142,
+   0.05214277424024684,
+   0.0503546305783093,
+   0.05140044527341212,
+   0.05212442041082042,
+   0.051028861985674925,
+   0.04837322854357106,
+   0.05006433072366885,
+   0.049508353643119334,
+   0.047309263806257926,
+   0.046612073656703744,
+   0.044083997840327876,
+   0.04386174708977342,
+   0.04171906249118703,
+   0.043408732068325795,
+   0.04103549567769681,
+   0.0429697509716664,
+   0.04153368269013507,
+   0.04224109955504537,
+   0.04100936544314027,
+   0.04016803844219872,
+   0.037445369805608475,
+   0.0389154891270612,
+   0.0385130609731589,
+   0.04282884675929589,
+   0.03761317608984453,
+   0.04063952763884195,
+   0.03612954172917775,
+   0.037793478559436544,
+   0.0381055250835738,
+   0.03450172825423734,
+   0.03579191016725131,
+   0.038369390209338494,
+   0.037366589523319685,
+   0.03482306390175862,
+   0.0323956140141402,
+   0.03629746022926909,
+   0.03622763504354017,
+   0.033849921111017464,
+   0.03346241009554693,
+   0.03377995716367981,
+   0.03320361368584313,
+   0.03583450127499444,
+   0.03366224885199751,
+   0.031065420116364425,
+   0.03266375415559326,
+   0.03308303900568613,
+   0.033544064005038565,
+   0.0315123799270285,
+   0.03259235502619828,
+   0.030409209059019175,
+   0.03137617969326675,
+   0.03276721071092678,
+   0.03173362869316978,
+   0.03258201630706234,
+   0.028445718845086437,
+   0.026826532112434506,
+   0.02781092327247773,
+   0.02876291118349348,
+   0.029130301027425698,
+   0.0286035847015945,
+   0.02827972397979881,
+   0.03041046789687659,
+   0.02689582351129502,
+   0.027009956889120595,
+   0.030389169641371283,
+   0.026946115896238812,
+   0.02870690050401858,
+   0.031253582875244316,
+   0.027020455801194266
+  ],
+  "val_loss": [
+   0.11539088934659958,
+   0.10098438709974289,
+   0.0901733785867691,
+   0.0906066820025444,
+   0.08167954534292221,
+   0.07366353273391724,
+   0.07948419451713562,
+   0.06793741136789322,
+   0.07164822518825531,
+   0.07170610129833221,
+   0.06535604596138,
+   0.06509537994861603,
+   0.06439682841300964,
+   0.062491659075021744,
+   0.06390716880559921,
+   0.05656996741890907,
+   0.06403644382953644,
+   0.0644766315817833,
+   0.05907891318202019,
+   0.07084397226572037,
+   0.07060923427343369,
+   0.06087316945195198,
+   0.06028922647237778,
+   0.07055245339870453,
+   0.07301882654428482,
+   0.06796696782112122,
+   0.06252351403236389,
+   0.05579838156700134,
+   0.05247950181365013,
+   0.06735356897115707,
+   0.05970916897058487,
+   0.061714015901088715,
+   0.056123752146959305,
+   0.056884974241256714,
+   0.061876315623521805,
+   0.05197562277317047,
+   0.056626006960868835,
+   0.052568573504686356,
+   0.053483374416828156,
+   0.05641996115446091,
+   0.053295329213142395,
+   0.053704340010881424,
+   0.0647425651550293,
+   0.05838906019926071,
+   0.05534053221344948,
+   0.05554945021867752,
+   0.05742204189300537,
+   0.052062612026929855,
+   0.05624552071094513,
+   0.055937569588422775,
+   0.056377869099378586,
+   0.0681801438331604,
+   0.06323730200529099,
+   0.05051528289914131,
+   0.05111183598637581,
+   0.05733636021614075,
+   0.055556461215019226,
+   0.05493259057402611,
+   0.05424650013446808,
+   0.05159400403499603,
+   0.0502224899828434,
+   0.05322334170341492,
+   0.0579809807240963,
+   0.05927804484963417,
+   0.0553937666118145,
+   0.05781419202685356,
+   0.058132532984018326,
+   0.06240737810730934,
+   0.061773329973220825,
+   0.06814960390329361,
+   0.05679488554596901,
+   0.05173294618725777,
+   0.054769448935985565,
+   0.05372067913413048,
+   0.05365324020385742,
+   0.06078033521771431,
+   0.06999622285366058,
+   0.06529491394758224,
+   0.07027529180049896,
+   0.059728287160396576,
+   0.06318932771682739,
+   0.06019114702939987,
+   0.06568960845470428,
+   0.06586848199367523,
+   0.060414183884859085,
+   0.06267224997282028
+  ],
+  "best_epoch": 61,
+  "stopped_epoch": 86,
+  "patience": 25,
+  "max_epochs": 150
+ },
+ "confusion": {
+  "threshold": 0.18,
+  "tp": 45,
+  "fp": 27,
+  "fn": 6,
+  "tn": 1422,
+  "recall": 0.8823529411764706,
+  "precision": 0.625,
+  "n": 1500
+ },
+ "by_failure": {
+  "threshold": 0.18,
+  "rows": [
+   {
+    "type": "TWF",
+    "name": "Tool wear failure (เครื่องมือสึกจนหัก)",
+    "cases": 8,
+    "caught": 3,
+    "recall": 0.375,
+    "flag_without_failure_label": 0
+   },
+   {
+    "type": "HDF",
+    "name": "Heat dissipation failure (ระบายความร้อนไม่ทัน)",
+    "cases": 18,
+    "caught": 18,
+    "recall": 1.0,
+    "flag_without_failure_label": 0
+   },
+   {
+    "type": "PWF",
+    "name": "Power failure (กำลังผิดปกติ)",
+    "cases": 13,
+    "caught": 13,
+    "recall": 1.0,
+    "flag_without_failure_label": 0
+   },
+   {
+    "type": "OSF",
+    "name": "Overstrain failure (รับแรงเกินพิกัด)",
+    "cases": 15,
+    "caught": 14,
+    "recall": 0.9333333333333333,
+    "flag_without_failure_label": 0
+   },
+   {
+    "type": "RNF",
+    "name": "Random failure (เสียแบบสุ่ม)",
+    "cases": 0,
+    "caught": 0,
+    "recall": null,
+    "flag_without_failure_label": 2
+   }
+  ],
+  "total_failures": 51,
+  "total_caught": 45,
+  "multi_cause_failures": 3,
+  "no_cause_failures": 0
+ },
+ "baselines": {
+  "features": [
+   "Air temperature [K]",
+   "Process temperature [K]",
+   "Rotational speed [rpm]",
+   "Torque [Nm]",
+   "Tool wear [min]",
+   "Type_H",
+   "Type_L",
+   "Type_M",
+   "Temp diff [K]",
+   "Power [W]",
+   "Strain [min*Nm]"
+  ],
+  "rows": [
+   {
+    "model": "Logistic Regression",
+    "note": "scikit-learn, max_iter 2000",
+    "threshold": 0.22,
+    "val_pr_auc": 0.39123535506650897,
+    "pr_auc": 0.4744289437634963,
+    "recall": 0.43137254901960786,
+    "precision": 0.4583333333333333,
+    "f1": 0.4444444444444444,
+    "tp": 22,
+    "fn": 29,
+    "fp": 26,
+    "cost": 316.0
+   },
+   {
+    "model": "Random Forest",
+    "note": "scikit-learn, 300 trees, random_state 42",
+    "threshold": 0.5,
+    "val_pr_auc": 0.9077861706852488,
+    "pr_auc": 0.9101410470807835,
+    "recall": 0.8235294117647058,
+    "precision": 1.0,
+    "f1": 0.9032258064516129,
+    "tp": 42,
+    "fn": 9,
+    "fp": 0,
+    "cost": 90.0
+   },
+   {
+    "model": "MLP (โมเดลสุดท้าย)",
+    "note": "PyTorch, 64-32, Adam 0.003",
+    "threshold": 0.18,
+    "val_pr_auc": 0.8148129803529289,
+    "pr_auc": 0.8504661580550987,
+    "recall": 0.8823529411764706,
+    "precision": 0.625,
+    "f1": 0.7317073170731707,
+    "tp": 45,
+    "fn": 6,
+    "fp": 27,
+    "cost": 87.0
+   }
+  ]
+ },
+ "errors": {
+  "threshold": 0.18,
+  "n_failures": 51,
+  "n_alerts": 72,
+  "misses": [
+   {
+    "id": "L48106",
+    "type": "L",
+    "air_temp": 295.6,
+    "process_temp": 306.1,
+    "rpm": 1372.0,
+    "torque": 55.6,
+    "tool_wear": 215.0,
+    "probability": 0.17261,
+    "actual": 1,
+    "failure_types": [
+     "OSF"
+    ],
+    "temp_diff": 10.5,
+    "power": 7988.4,
+    "strain": 11954.0,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "strain",
+      "status": "risk"
+     },
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "M22286",
+    "type": "M",
+    "air_temp": 300.0,
+    "process_temp": 311.4,
+    "rpm": 1692.0,
+    "torque": 29.0,
+    "tool_wear": 216.0,
+    "probability": 0.03718,
+    "actual": 1,
+    "failure_types": [
+     "TWF"
+    ],
+    "temp_diff": 11.4,
+    "power": 5138.4,
+    "strain": 6264.0,
+    "strain_limit": 12000,
+    "flags": [
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "L55379",
+    "type": "L",
+    "air_temp": 299.2,
+    "process_temp": 310.7,
+    "rpm": 1737.0,
+    "torque": 27.0,
+    "tool_wear": 225.0,
+    "probability": 0.03026,
+    "actual": 1,
+    "failure_types": [
+     "TWF"
+    ],
+    "temp_diff": 11.5,
+    "power": 4911.3,
+    "strain": 6075.0,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "M16856",
+    "type": "M",
+    "air_temp": 298.4,
+    "process_temp": 308.0,
+    "rpm": 1416.0,
+    "torque": 38.2,
+    "tool_wear": 198.0,
+    "probability": 0.01398,
+    "actual": 1,
+    "failure_types": [
+     "TWF"
+    ],
+    "temp_diff": 9.6,
+    "power": 5664.4,
+    "strain": 7563.6,
+    "strain_limit": 12000,
+    "flags": [
+     {
+      "key": "wear",
+      "status": "watch"
+     }
+    ]
+   },
+   {
+    "id": "L56354",
+    "type": "L",
+    "air_temp": 297.8,
+    "process_temp": 308.9,
+    "rpm": 1871.0,
+    "torque": 25.6,
+    "tool_wear": 200.0,
+    "probability": 0.00628,
+    "actual": 1,
+    "failure_types": [
+     "TWF"
+    ],
+    "temp_diff": 11.1,
+    "power": 5015.8,
+    "strain": 5120.0,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "L55870",
+    "type": "L",
+    "air_temp": 297.1,
+    "process_temp": 308.5,
+    "rpm": 1323.0,
+    "torque": 44.4,
+    "tool_wear": 207.0,
+    "probability": 0.0008,
+    "actual": 1,
+    "failure_types": [
+     "TWF"
+    ],
+    "temp_diff": 11.4,
+    "power": 6151.4,
+    "strain": 9190.8,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   }
+  ],
+  "top_false_alarms": [
+   {
+    "id": "L54857",
+    "type": "L",
+    "air_temp": 300.6,
+    "process_temp": 311.7,
+    "rpm": 1428.0,
+    "torque": 52.6,
+    "tool_wear": 208.0,
+    "probability": 0.95975,
+    "actual": 0,
+    "failure_types": [],
+    "temp_diff": 11.1,
+    "power": 7865.8,
+    "strain": 10940.8,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "strain",
+      "status": "watch"
+     },
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "L51120",
+    "type": "L",
+    "air_temp": 302.3,
+    "process_temp": 311.5,
+    "rpm": 1395.0,
+    "torque": 54.2,
+    "tool_wear": 198.0,
+    "probability": 0.78852,
+    "actual": 0,
+    "failure_types": [],
+    "temp_diff": 9.2,
+    "power": 7917.8,
+    "strain": 10731.6,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "heat",
+      "status": "watch"
+     },
+     {
+      "key": "strain",
+      "status": "watch"
+     },
+     {
+      "key": "wear",
+      "status": "watch"
+     }
+    ]
+   },
+   {
+    "id": "M19072",
+    "type": "M",
+    "air_temp": 302.0,
+    "process_temp": 310.6,
+    "rpm": 1392.0,
+    "torque": 60.5,
+    "tool_wear": 10.0,
+    "probability": 0.75531,
+    "actual": 0,
+    "failure_types": [],
+    "temp_diff": 8.6,
+    "power": 8819.1,
+    "strain": 605.0,
+    "strain_limit": 12000,
+    "flags": [
+     {
+      "key": "heat",
+      "status": "watch"
+     },
+     {
+      "key": "power",
+      "status": "watch"
+     }
+    ]
+   },
+   {
+    "id": "L55787",
+    "type": "L",
+    "air_temp": 297.5,
+    "process_temp": 308.4,
+    "rpm": 1433.0,
+    "torque": 50.0,
+    "tool_wear": 218.0,
+    "probability": 0.7502,
+    "actual": 0,
+    "failure_types": [],
+    "temp_diff": 10.9,
+    "power": 7503.2,
+    "strain": 10900.0,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "strain",
+      "status": "watch"
+     },
+     {
+      "key": "wear",
+      "status": "risk"
+     }
+    ]
+   },
+   {
+    "id": "L54250",
+    "type": "L",
+    "air_temp": 300.7,
+    "process_temp": 310.7,
+    "rpm": 1333.0,
+    "torque": 61.0,
+    "tool_wear": 177.0,
+    "probability": 0.69956,
+    "actual": 0,
+    "failure_types": [],
+    "temp_diff": 10.0,
+    "power": 8515.1,
+    "strain": 10797.0,
+    "strain_limit": 11000,
+    "flags": [
+     {
+      "key": "power",
+      "status": "watch"
+     },
+     {
+      "key": "strain",
+      "status": "watch"
+     }
+    ]
+   }
+  ],
+  "n_false_alarms": 27,
+  "miss_types": {
+   "TWF": 5,
+   "HDF": 0,
+   "PWF": 0,
+   "OSF": 1,
+   "RNF": 0
+  },
+  "type_totals": {
+   "TWF": 8,
+   "HDF": 18,
+   "PWF": 13,
+   "OSF": 15,
+   "RNF": 0
+  },
+  "false_alarm_flag_counts": {
+   "wear:risk": 16,
+   "power:watch": 8,
+   "heat:watch": 15,
+   "strain:watch": 10,
+   "wear:watch": 2
+  },
+  "false_alarms_with_any_flag": 27,
+  "false_alarm_tool_wear": {
+   "min": 10.0,
+   "median": 201.0,
+   "max": 231.0
+  },
+  "miss_prob_max": 0.17261,
+  "miss_wear_min": 198.0,
+  "miss_only_wear_flag": 5,
+  "near_threshold_misses": [
+   {
+    "id": "L48106",
+    "probability": 0.17261,
+    "failure_types": [
+     "OSF"
+    ]
+   }
+  ],
+  "false_alarm_wear_ge_200": 16,
+  "twf_miss_prob_max": 0.03718
+ }
+}

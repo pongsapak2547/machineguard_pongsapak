@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xenu Machine Guard</title>
+<script>
+try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232A5CA8'/%3E%3Cpath d='M6 18h5l3-8 4 13 3-7h5' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="nav">
+  <div class="container">
+    <button class="brand" id="brand" type="button" aria-label="Xenu Machine Guard กลับหน้าแรก">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M6 18h5l3-8 4 13 3-7h5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Xenu</b> Machine Guard</span>
+    </button>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-panel="home" aria-selected="true">หน้าแรก</button>
+      <button class="tab" role="tab" data-panel="single" aria-selected="false">ตรวจเครื่องเดียว</button>
+      <button class="tab" role="tab" data-panel="batch" aria-selected="false">ตรวจทั้งไลน์การผลิต</button>
+      <button class="tab" role="tab" data-panel="about" aria-selected="false">เกี่ยวกับโมเดล</button>
+    </div>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="สลับโหมดสว่างและโหมดมืด" title="สลับโหมดสว่าง/มืด">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header id="home">
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h3.5l2.5-7 3.5 12 2.5-5H18"/></svg>Predictive maintenance · MLP · AI4I 2020</div>
+        <h1>รู้ก่อนเครื่องพัง<em>ซ่อมตามแผน ไม่ต้องซ่อมฉุกเฉิน</em></h1>
+        <p>โมเดล Deep Learning อ่านค่าเซนเซอร์ 5 ตัวของเครื่องจักร แล้วประเมินความน่าจะเป็นที่เครื่องจะเสีย ถ้าเกินเกณฑ์จะแจ้งให้ส่งช่างเข้าตรวจก่อนสายการผลิตต้องหยุด</p>
+        <div class="cta">
+          <button class="btn big" type="button" id="cta-check">เริ่มตรวจเครื่อง</button>
+          <button class="btn big text" type="button" id="cta-about">ดูผลการทดสอบโมเดล</button>
+        </div>
+      </div>
+      <div class="risks" id="risks"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="how">
+      <h2>ตรวจเครื่องใน 3 ขั้นตอน</h2>
+      <ol>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><b>1. ใส่ค่าเซนเซอร์</b><span>เลื่อนปรับค่าเอง หรือเลือกเครื่องตัวอย่าง</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3.5 18a8.5 8.5 0 0 1 17 0"/><path d="M12 18l4.5-5"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/></svg><b>2. ดูความเสี่ยงและต้นเหตุ</b><span>เทียบกับเกณฑ์แจ้งเตือน พร้อมบอกว่าค่าไหนผิดปกติ</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><b>3. ส่งช่างก่อนเครื่องพัง</b><span>วางแผนซ่อมล่วงหน้า ลดการหยุดสายการผลิตกะทันหัน</span></li>
+      </ol>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <section class="panel" id="panel-single" role="tabpanel" hidden>
+      <div class="page-head">
+        <h2>เครื่องนี้เสี่ยงแค่ไหน</h2>
+        <p>เลือกตัวอย่างหรือใส่ค่าเซนเซอร์เอง แล้วดูความเสี่ยงพร้อมต้นเหตุ</p>
+      </div>
+      <div class="single">
+        <aside class="card inputs">
+          <div class="card-title" style="margin-bottom:4px"><h2>ค่าเซนเซอร์ของเครื่อง</h2></div>
+          <div class="hint">ตัวอย่างจริงจากชุดทดสอบ (โมเดลไม่เคยเห็นตอนเทรน)</div>
+          <div class="presets" id="presets"></div>
+          <div class="field-top">
+            <label>เกรดสินค้า</label>
+            <div class="seg small" id="type-seg" role="group" aria-label="เกรดสินค้า">
+              <button type="button" data-v="L" aria-pressed="true">L</button>
+              <button type="button" data-v="M" aria-pressed="false">M</button>
+              <button type="button" data-v="H" aria-pressed="false">H</button>
+            </div>
+          </div>
+          <div id="fields"></div>
+          <div class="range-note" style="margin-top:14px;display:flex;align-items:center;gap:6px"><i class="band-key"></i>ช่วงค่าที่พบบ่อย (5–95% ของข้อมูลเทรน)</div>
+          <div id="form-errors"></div>
+        </aside>
+
+        <div class="results">
+          <div class="card verdict" aria-live="polite">
+            <div class="gauge-wrap" id="gauge"></div>
+            <div>
+              <div class="status" id="status"></div>
+              <h2 id="verdict-title">–</h2>
+              <p id="verdict-text"></p>
+              <div class="facts" id="facts"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:10px">
+              <h2>ทำไมถึงเสี่ยง: ตัวชี้วัดทางกายภาพ</h2>
+              <span class="hint">เขียว = ปกติ · ส้ม = เฝ้าระวัง (ใกล้เกณฑ์ 10%) · แดง = เสี่ยง · ขีดตั้ง = ค่าปัจจุบัน</span>
+            </div>
+            <div class="ind-grid" id="indicators"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>ถ้าค่านี้เปลี่ยน ความเสี่ยงจะเป็นอย่างไร</h2>
+                <div class="hint">ค่าอื่นคงที่ตามที่ตั้งไว้ทางซ้าย · ชี้ที่กราฟเพื่อดูค่า</div>
+              </div>
+              <div class="seg small" id="whatif-seg" role="group" aria-label="ตัวแปรที่จะเปลี่ยน"></div>
+            </div>
+            <div class="chart" id="whatif"></div>
+            <div class="legend">
+              <span><i class="line" style="border-color:var(--crit)"></i>ความน่าจะเป็นที่เครื่องจะเสีย</span>
+              <span><i class="dash" style="border-color:var(--ink)"></i>เกณฑ์แจ้งเตือน</span>
+              <span><i style="background:var(--ink)"></i>ค่าปัจจุบัน</span>
+              <span><i style="background:var(--muted-dot);opacity:.4;border-radius:2px"></i>นอกช่วงข้อมูลเทรน</span>
+              <span id="whatif-auto" class="hint"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-batch" role="tabpanel" hidden>
+      <div class="page-head">
+        <h2>ตรวจทั้งไลน์การผลิต</h2>
+        <p>ตรวจหลายเครื่องพร้อมกัน เรียงตามความเสี่ยง แล้วเลือกเกณฑ์แจ้งเตือนจากต้นทุน</p>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn" id="load-sample"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h12M4 10h12M4 15h7"/></svg>ใช้ชุดทดสอบ 1,500 เครื่อง</button>
+          <label class="btn ghost file-btn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13V3M6 7l4-4 4 4M4 13v3h12v-3"/></svg>อัปโหลด CSV<input type="file" id="upload" accept=".csv,text/csv"></label>
+          <button class="btn ghost" id="download" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>ดาวน์โหลดผล</button>
+          <div class="thr-box">
+            <label for="thr">เกณฑ์แจ้งเตือน</label>
+            <div class="slider"><div class="track"></div><input type="range" id="thr" min="0.01" max="0.99" step="0.01"></div>
+            <span class="thr-val" id="thr-val"></span>
+            <button class="link" id="thr-reset">ค่าแนะนำ</button>
+          </div>
+        </div>
+        <div class="source" id="source">CSV ต้องมีคอลัมน์ <code>Type</code> <code>Air temperature [K]</code> <code>Process temperature [K]</code> <code>Rotational speed [rpm]</code> <code>Torque [Nm]</code> <code>Tool wear [min]</code> ถ้ามีคอลัมน์ <code>Machine failure</code> ด้วย ระบบจะเทียบกับผลจริงให้</div>
+        <div id="batch-errors"></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="two">
+        <div class="card">
+          <div class="card-title"><div><h2 id="curve-title">ต้นทุนรวมเทียบเกณฑ์แจ้งเตือน</h2><div class="hint" id="curve-hint">ต้นทุน = 10 × พลาดเครื่องเสีย + 1 × แจ้งเตือนผิด</div></div></div>
+          <div class="chart" id="curve"><div class="empty-chart">โหลดข้อมูลก่อนเพื่อดูกราฟ</div></div>
+          <div class="legend" id="curve-legend"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div><h2>แผนที่ความเสี่ยง: รอบหมุน × แรงบิด</h2><div class="hint">เส้นประ = ขอบเขตกำลังเครื่อง 3,500 W และ 9,000 W</div></div></div>
+          <div class="chart" id="scatter"><div class="empty-chart">โหลดข้อมูลก่อนเพื่อดูกราฟ</div></div>
+          <div class="legend" id="scatter-legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>รายการเครื่องเรียงตามความเสี่ยง</h2>
+          <div class="table-tools">
+            <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3 3"/></svg><input id="search" placeholder="ค้นหารหัสเครื่อง" aria-label="ค้นหารหัสเครื่อง"></label>
+            <label class="chk"><input type="checkbox" id="only-alert"> เฉพาะที่แจ้งเตือน</label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>รหัสเครื่อง</th><th>เกรด</th><th>รอบหมุน (rpm)</th><th>แรงบิด (Nm)</th>
+              <th>สึก (นาที)</th><th>ความน่าจะเป็น</th><th>สถานะ</th><th class="col-actual">ผลจริง</th>
+            </tr></thead>
+            <tbody id="tbody"><tr><td colspan="9" class="empty">กด “ใช้ชุดทดสอบ 1,500 เครื่อง” หรืออัปโหลดไฟล์ CSV</td></tr></tbody>
+          </table>
+        </div>
+        <div class="hint" id="table-note" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="panel about" id="panel-about" role="tabpanel" hidden>
+      <div class="page-head">
+        <h2>เกี่ยวกับโมเดล</h2>
+        <p>ข้อมูลที่ใช้ การปรับจูน ผลบนชุดทดสอบ และจุดที่โมเดลยังพลาด</p>
+      </div>
+      <div class="trio">
+        <div class="card"><div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.1"/></svg></div><h3>ปัญหา</h3><p>โรงงานจำนวนมากรอให้เครื่องเสียก่อนค่อยซ่อม ทำให้สายการผลิตหยุดโดยไม่ได้วางแผน มีของเสียในไลน์ และต้องจ่ายค่าซ่อมฉุกเฉิน</p></div>
+        <div class="card"><div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>โซลูชัน</h3><p>MLP อ่านค่าอุณหภูมิ รอบหมุน แรงบิด และการสึกของเครื่องมือ แล้วบอกความน่าจะเป็นที่เครื่องจะเสีย ให้ช่างเข้าไปตรวจก่อนเครื่องพัง</p></div>
+        <div class="card"><div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>วัดผลทางธุรกิจ</h3><p>Recall = จับเครื่องที่จะเสียได้กี่ % · Precision = แจ้งเตือนแล้วเสียจริงกี่ % · ต้นทุนรวม = พลาดเครื่องเสีย 10 หน่วย + แจ้งเตือนผิด 1 หน่วย</p></div>
+      </div>
+
+      <div class="card sage">
+        <div class="card-title"><h2>การเตรียมข้อมูล</h2><span class="hint">AI4I 2020 จาก UCI · 10,000 แถว · เครื่องเสีย 3.39%</span></div>
+        <div class="steps">
+          <div class="step"><b>ลบรหัสแถว</b>UDI, Product ID ไม่มีความหมายทางกายภาพ</div>
+          <div class="step"><b>กัน Data leakage</b>ลบ TWF–RNF ที่บอกสาเหตุหลังเครื่องเสียแล้ว</div>
+          <div class="step"><b>One-hot Type</b>แปลงเกรด L/M/H เป็นตัวเลข</div>
+          <div class="step"><b>Feature engineering</b>Temp diff, Power, Strain จากหลักฟิสิกส์</div>
+          <div class="step"><b>แบ่ง 70/15/15</b>Stratified ให้ทุกชุดมีเครื่องเสีย ~3.4%</div>
+          <div class="step"><b>StandardScaler</b>Fit กับ train เท่านั้น</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h2>สถาปัตยกรรมโมเดล</h2><span class="hint" id="arch-params"></span></div>
+        <div class="spec-chips" id="spec-chips"></div>
+        <div class="arch" id="arch"></div>
+        <div class="hp" id="hp"></div>
+      </div>
+
+      <div class="card" id="journey-card">
+        <div class="card-title"><div><h2>เส้นทางการปรับจูน</h2><div class="hint">Validation PR-AUC เฉลี่ย 5 seeds (ไม่ขึ้นกับ threshold)</div></div></div>
+        <div class="journey" id="journey"></div>
+      </div>
+
+      <div class="card" id="tuning-card">
+        <div class="card-title"><h2>สิ่งที่ทดลอง (เปลี่ยนทีละปัจจัยจาก Baseline)</h2><span class="hint" id="tuning-base"></span></div>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>หัวข้อ</th><th>ตัวเลือกที่เทียบ</th><th>ดีที่สุด</th><th class="r">PR-AUC</th></tr></thead><tbody id="tuning"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card" id="combo-card" hidden>
+        <div class="card-title"><div><h2>ทำไมโมเดลสุดท้ายไม่ใช้ค่าที่ดีที่สุดของทุกแถว</h2><div class="hint">Validation PR-AUC เฉลี่ย ± SD จาก 5 seeds · ทุกชุดใช้ feature engineering</div></div></div>
+        <p class="prose" id="combo-intro"></p>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>ชุดที่ทดลอง</th><th class="r">PR-AUC (mean ± SD)</th><th class="r">F1 @0.5</th><th class="r">Epoch ที่เทรนจริง</th></tr></thead><tbody id="combo-table"></tbody></table>
+        </div>
+        <p class="prose" id="combo-summary" style="margin-top:14px"></p>
+      </div>
+
+      <div class="card" id="test-card">
+        <div class="card-title"><div><h2>ผลบนชุดทดสอบ</h2><div class="hint" id="test-hint"></div></div></div>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>โมเดล</th><th class="r">Threshold</th><th class="r">จับได้</th><th class="r">Recall</th><th class="r">Precision</th><th class="r">F1</th><th class="r">PR-AUC</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุน</th></tr></thead><tbody id="test-table"></tbody></table>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Baseline ใช้การตั้งค่าเดียวกับที่นำเสนอใน Week 12 แต่เทรนใหม่ด้วยโค้ดชุดปัจจุบัน ตัวเลขจึงต่างจากสไลด์ Week 12 (บน validation: F1 0.630 เทียบกับ 0.673, PR-AUC 0.678 เทียบกับ 0.707)</p>
+      </div>
+
+      <div class="card" id="lc-card" hidden>
+        <div class="card-title"><div><h2>Learning curve ของโมเดลสุดท้าย</h2><div class="hint" id="lc-hint"></div></div></div>
+        <div class="chart" id="lc-chart"></div>
+        <div class="legend" id="lc-legend"></div>
+      </div>
+
+      <div class="two-even" id="cm-row" hidden>
+        <div class="card">
+          <div class="card-title"><div><h2>Confusion matrix (ชุดทดสอบ)</h2><div class="hint" id="cm-hint"></div></div></div>
+          <div class="cm" id="cm"></div>
+          <div class="legend"><span><i style="background:var(--good)"></i>ทายถูก</span><span><i style="background:var(--crit)"></i>พลาดเครื่องเสีย</span><span><i style="background:var(--watch)"></i>แจ้งเตือนผิด</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div><h2>Recall แยกตามชนิดความเสียหาย</h2><div class="hint" id="bf-hint"></div></div></div>
+          <div class="table-wrap full">
+            <table class="tbl-plain"><thead><tr><th>ชนิด</th><th class="r">เคส</th><th class="r">จับได้</th><th class="r">Recall</th></tr></thead><tbody id="bf-table"></tbody></table>
+          </div>
+          <p class="hint" id="bf-note" style="margin:10px 0 0"></p>
+        </div>
+      </div>
+
+      <div class="card" id="base-card" hidden>
+        <div class="card-title"><div><h2>เทียบกับโมเดลพื้นฐาน (ชุดข้อมูลและ feature เดียวกัน)</h2><div class="hint" id="base-hint"></div></div></div>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>โมเดล</th><th class="r">Threshold</th><th class="r">PR-AUC</th><th class="r">จับได้</th><th class="r">Recall</th><th class="r">Precision</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุนรวม</th></tr></thead><tbody id="base-table"></tbody></table>
+        </div>
+        <p class="prose" id="base-summary" style="margin-top:14px"></p>
+      </div>
+
+      <div class="card" id="err-card" hidden>
+        <div class="card-title"><div><h2>Error analysis: โมเดลพลาดตรงไหน</h2><div class="hint" id="err-hint"></div></div></div>
+        <ul class="limits" id="err-patterns"></ul>
+        <h3 style="margin:18px 0 8px">เครื่องที่โมเดลพลาด (เสียจริงแต่ไม่แจ้งเตือน)</h3>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>รหัสเครื่อง</th><th>เกรด</th><th class="r">อากาศ (K)</th><th class="r">กระบวนการ (K)</th><th class="r">รอบหมุน</th><th class="r">แรงบิด (Nm)</th><th class="r">สึก (นาที)</th><th class="r">ความน่าจะเป็น</th><th>ชนิดความเสียหายจริง</th><th>ตัวชี้วัดใกล้/เกินเกณฑ์</th></tr></thead><tbody id="err-miss"></tbody></table>
+        </div>
+        <h3 style="margin:18px 0 8px">แจ้งเตือนผิด 5 อันดับที่ความน่าจะเป็นสูงสุด (ผลจริง: ไม่เสีย)</h3>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>รหัสเครื่อง</th><th>เกรด</th><th class="r">อากาศ (K)</th><th class="r">กระบวนการ (K)</th><th class="r">รอบหมุน</th><th class="r">แรงบิด (Nm)</th><th class="r">สึก (นาที)</th><th class="r">ความน่าจะเป็น</th><th>ตัวชี้วัดใกล้/เกินเกณฑ์</th></tr></thead><tbody id="err-fp"></tbody></table>
+        </div>
+        <p class="hint" id="err-note" style="margin:10px 0 0"></p>
+      </div>
+
+      <div class="card" id="limits">
+        <h2 style="margin-bottom:8px">ข้อจำกัด</h2>
+        <ul class="limits">
+          <li id="limit-twf">Tool wear failure เกิดแบบสุ่มเมื่อเครื่องมือสึก 200–240 นาที โมเดลจึงยังจับเคสกลุ่มนี้ได้ไม่ดี<span id="limit-twf-num"></span></li>
+          <li>ต้นทุน 10:1 เป็นสมมติฐานของกลุ่ม ถ้าโรงงานจริงมีสัดส่วนต่างไปควรเลือกเกณฑ์ใหม่ (ปรับได้ในแท็บ “ตรวจทั้งไลน์การผลิต”)</li>
+          <li>AI4I 2020 เป็นข้อมูลสังเคราะห์ ก่อนใช้งานจริงต้องเทรนและทดสอบกับข้อมูลเซนเซอร์ของโรงงานนั้น</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h3.5l2.5-7 3.5 12 2.5-5H18"/></svg>CS461 Final Project · กลุ่ม Xenu · ดำรงค์ สว่างวงศ์ · ชิษณุพงศ์ มัดจุปะ · พงศภัค สงวนสุทธิ์</span>
+    <span>Dataset: AI4I 2020 Predictive Maintenance (UCI, CC BY 4.0)</span>
+  </div>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script src="{{ url_for('static', filename='js/core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/single.js') }}"></script>
+<script src="{{ url_for('static', filename='js/batch.js') }}"></script>
+<script src="{{ url_for('static', filename='js/about.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

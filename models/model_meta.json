@@ -1,0 +1,65 @@
+{
+ "config": {
+  "hidden": [
+   64,
+   32
+  ],
+  "dropout": 0.0,
+  "batch_norm": false,
+  "optimizer": "adam",
+  "lr": 0.003,
+  "momentum": 0.9,
+  "weight_decay": 0.0,
+  "scheduler": "none",
+  "batch_size": 32,
+  "epochs": 150,
+  "early_stopping": 25,
+  "class_weight": false,
+  "engineered": true,
+  "seed": 42,
+  "label": "Final (B)"
+ },
+ "features": [
+  "Air temperature [K]",
+  "Process temperature [K]",
+  "Rotational speed [rpm]",
+  "Torque [Nm]",
+  "Tool wear [min]",
+  "Type_H",
+  "Type_L",
+  "Type_M",
+  "Temp diff [K]",
+  "Power [W]",
+  "Strain [min*Nm]"
+ ],
+ "threshold": 0.18,
+ "cost": {
+  "false_alarm": 1.0,
+  "missed_failure": 10.0
+ },
+ "test_metrics": {
+  "threshold": 0.18,
+  "recall": 0.8823529411764706,
+  "precision": 0.625,
+  "f1": 0.7317073170731707,
+  "pr_auc": 0.8504661580550987,
+  "roc_auc": 0.9842081760240329,
+  "tp": 45,
+  "fp": 27,
+  "fn": 6,
+  "tn": 1422,
+  "cost": 87.0
+ },
+ "val_metrics": {
+  "threshold": 0.18,
+  "recall": 0.8235294117647058,
+  "precision": 0.7241379310344828,
+  "f1": 0.7706422018348624,
+  "pr_auc": 0.8148129803529289,
+  "roc_auc": 0.9811634798847075,
+  "tp": 42,
+  "fp": 16,
+  "fn": 9,
+  "tn": 1433
+ }
+}

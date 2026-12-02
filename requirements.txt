@@ -1,0 +1,9 @@
+# Python 3.11.9
+# PyTorch CPU build: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+flask==3.1.3
+joblib==1.6.0
