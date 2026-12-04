@@ -197,3 +197,47 @@ ax.set_xlabel("Recall"); ax.set_ylabel("Precision"); ax.set_xlim(0, 1); ax.set_y
 ax.set_title("Precision-Recall curve (test)")
 ax.legend(loc="lower left")
 save(fig, "fig9_pr_curve.png")
+
+# ---------------------------------------------------------------- fig 10: ROC curves
+roc = json.loads((RES / "roc.json").read_text())
+fig, ax = plt.subplots(figsize=(4.6, 4.2))
+for key, name, color in (("baseline", "Baseline", MUTED), ("final", "Final model", BLUE)):
+    d = roc[key]
+    ax.plot(d["fpr"], d["tpr"], color=color, label=f"{name} (AUC {d['roc_auc']:.3f})")
+    ax.plot(1 - d["specificity"], d["recall"], "o", color=color, markersize=8, markeredgecolor=SURFACE)
+    ax.annotate(f"threshold {d['threshold']:g}", (1 - d["specificity"], d["recall"]), xytext=(10, -12),
+                textcoords="offset points", fontsize=9, color=INK2)
+ax.plot([0, 1], [0, 1], "--", color=GRID, linewidth=1.2)
+ax.set(title="ROC curve (test set)", xlabel="False positive rate", ylabel="Recall (true positive rate)")
+ax.legend(loc="lower right")
+save(fig, "fig10_roc_curve.png")
+
+# ---------------------------------------------------------------- fig 11: SHAP
+shap_res = json.loads((RES / "shap.json").read_text())
+types = list(shap_res["by_failure_type"])
+fig, axes = plt.subplots(1, 1 + len(types), figsize=(16, 3.8), gridspec_kw={"width_ratios": [1.3] + [1] * len(types)})
+top = shap_res["mean_abs_shap"][::-1]
+axes[0].barh([r["feature"] for r in top], [r["value"] for r in top], color=BLUE, height=0.65)
+axes[0].set(title="All 1,500 test machines", xlabel="mean |SHAP| (log-odds)")
+for ax, code in zip(axes[1:], types):
+    d = shap_res["by_failure_type"][code]
+    rows = d["mean_shap"][:5][::-1]
+    ax.barh([r["feature"] for r in rows], [r["value"] for r in rows], height=0.6,
+            color=[ORANGE if r["value"] > 0 else MUTED for r in rows])
+    ax.axvline(0, color=INK2, linewidth=0.8)
+    ax.set(title=f"{code} failures ({d['machines']})", xlabel="mean SHAP (log-odds)")
+for ax in axes:
+    ax.grid(axis="y", visible=False)
+fig.tight_layout()
+save(fig, "fig11_shap.png")
+
+# ---------------------------------------------------------------- fig 12: random search
+rs = json.loads((RES / "random_search.json").read_text())
+fig, ax = plt.subplots(figsize=(7, 3.4))
+means = [r["pr_auc"]["mean"] for r in rs["samples"]]
+ax.errorbar(range(1, len(means) + 1), means, yerr=[r["pr_auc"]["std"] for r in rs["samples"]], fmt="o", color=MUTED,
+            ecolor=GRID, markersize=5, label=f"{len(means)} random configs")
+ax.axhline(rs["final"]["pr_auc"]["mean"], color=BLUE, label=f"Final model ({rs['final']['pr_auc']['mean']:.3f})")
+ax.set(title="Random Search (validation, 5 seeds)", xlabel="Config, best to worst", ylabel="PR-AUC (mean ± std)")
+ax.legend(loc="lower left")
+save(fig, "fig12_random_search.png")

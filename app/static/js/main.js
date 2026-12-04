@@ -11,6 +11,7 @@ async function init() {
   renderAbout();
   renderAnalysis();
   renderErrors();
+  renderEnsemble();
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => openTab(t.dataset.panel)));
   $("brand").addEventListener("click", () => openTab("home"));
   $("cta-check").addEventListener("click", () => openTab("single"));

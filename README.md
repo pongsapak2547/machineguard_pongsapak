@@ -18,6 +18,8 @@
 |---|---|
 | ผลเทียบกับ Baseline | [ผลบนชุดทดสอบ](#ผลบนชุดทดสอบ-1500-เครื่อง-เสียจริง-51-เครื่อง) |
 | การเทียบ Optimizer, Learning rate และ Regularization | [Model Tuning & Optimization](#model-tuning--optimization) |
+| ผลทุกการทดลองเป็นตาราง | [`results/experiment_models.csv`](results/experiment_models.csv) และ [`results/experiment_runs.csv`](results/experiment_runs.csv) |
+| ส่วนเสริม LSTM ทำนายอายุที่เหลือ | [`extension_lstm/`](extension_lstm/README.md) |
 | เว็บสาธิต | [วิธีรัน Web App](#วิธีรัน-web-app) หรือดับเบิลคลิก `start_web.bat` บน Windows |
 | โค้ดทุกขั้นตอนในไฟล์เดียว | [โน้ตบุ๊ก Colab](notebooks/Xenu_Predictive_Maintenance_MLP.ipynb) |
 
@@ -121,6 +123,45 @@ Random Forest ได้ PR-AUC สูงกว่า MLP และต้นท�
 
 ![ต้นทุนรวม, Recall, Precision และ F1 ตามเกณฑ์แจ้งเตือน](figures/fig7_threshold.png)
 
+### การค้นหาเพิ่มเติม (ทำหลังเลือกโมเดลสุดท้ายแล้ว)
+
+หลังได้โมเดลสุดท้าย กลุ่มค้นหาต่อด้วย Random Search เพื่อดูว่ามีการตั้งค่าที่ดีกว่าชัดเจนหรือไม่ **ทุกขั้นใช้เฉพาะข้อมูล train และ validation**
+
+1. **Random Search 60 การตั้งค่า × 5 seeds** (`random_search.py`): ตัวที่ดีที่สุดได้ Validation PR-AUC 0.815 ± 0.007 เทียบกับ 0.799 ± 0.021 ของโมเดลสุดท้าย แต่เมื่อตรวจซ้ำด้วย 5-Fold 10 รอบ ผลต่างยังไม่มีนัยสำคัญทางสถิติ (0.815 เทียบกับ 0.794, corrected t = 1.19)
+2. **Random Search 200 การตั้งค่า** (`wider_search.py`): คัดด้วย 5-Fold 1 รอบ แล้ววัดตัวที่ดีที่สุดซ้ำด้วย seed และการแบ่ง fold ชุดใหม่อีก 10 รอบ เกณฑ์แจ้งเตือนของแต่ละ fold เลือกจากอีก 4 fold
+
+ผลเฉลี่ยต่อรอบบน 8,500 เครื่อง (เสียจริง 288 เครื่อง)
+
+| การตั้งค่า | จำนวนโมเดล | PR-AUC | พลาด | แจ้งเตือนผิด | ต้นทุน |
+|---|---|---|---|---|---|
+| **โมเดลสุดท้าย (64-32)** | 1 ตัว | 0.804 | 51.0 | 219.1 | 728.9 |
+| โมเดลสุดท้าย (64-32) | 5 ตัวเฉลี่ยกัน | 0.834 | **49.3** | 167.2 | 660.2 |
+| W057 (128-128, Adam 0.0056, Dropout 0.05, L2 0.0001, Cosine) | 1 ตัว | 0.832 | 51.4 | 158.4 | 672.4 |
+| W057 | 5 ตัวเฉลี่ยกัน | **0.851** | 51.7 | **123.7** | **640.7** |
+
+กลุ่มกำหนดไว้ก่อนว่าจะเปลี่ยนโมเดลเมื่อ**พลาดน้อยลงและต้นทุนลดลงชัดเจน**เท่านั้น แบบที่ผ่านทั้งสองข้อคือ MLP 64-32 จำนวน 5 ตัวเฉลี่ยกัน จึงนำไปวัดบนชุดทดสอบ
+
+| ชุดทดสอบ 1,500 เครื่อง | Threshold (จาก validation) | จับได้ | Precision | PR-AUC | แจ้งเตือนผิด | ต้นทุน |
+|---|---|---|---|---|---|---|
+| **MLP 1 ตัว (โมเดลสุดท้าย)** | 0.18 | 45/51 | **0.625** | **0.850** | **27** | **87** |
+| MLP 5 ตัวเฉลี่ยกัน | 0.10 | **46/51** | 0.465 | 0.844 | 53 | 103 |
+
+บนชุดทดสอบ 5 ตัวเฉลี่ยกันจับเพิ่มได้ 1 เครื่อง แต่แจ้งเตือนผิดเกือบเท่าตัว กลุ่มจึงใช้ MLP ตัวเดียวต่อ **การตัดสินใจนี้ทำหลังเห็นผลชุดทดสอบของทั้งสองแบบ** และชุดทดสอบมีเครื่องเสียเพียง 51 เครื่อง จึงยังสรุปไม่ได้ว่าแบบไหนดีกว่าในระยะยาว
+
+![ผล Random Search 60 การตั้งค่าเทียบกับโมเดลสุดท้าย](figures/fig12_random_search.png)
+
+## โมเดลดูค่าไหน (SHAP)
+
+คำนวณ Shapley value ของ log-odds แบบ exact กับเครื่องทดสอบ 1,500 เครื่อง ค่าเฉลี่ย |SHAP| สูงสุดคือ Torque (3.25), Power (2.56) และ Strain (2.03) และค่าที่สำคัญเปลี่ยนไปตามชนิดความเสียหาย ใน Web App กดดูได้ทีละเครื่อง SHAP บอกว่าโมเดลใช้ค่าไหนตัดสิน ไม่ได้พิสูจน์ว่าค่านั้นทำให้เครื่องเสีย
+
+![ค่า SHAP เฉลี่ยของทุกเครื่องและแยกตามชนิดความเสียหาย](figures/fig11_shap.png)
+
+## ROC และการย่อโมเดล
+
+- **ROC AUC** บนชุดทดสอบ: Baseline 0.970, โมเดลสุดท้าย 0.984 ([กราฟ](figures/fig10_roc_curve.png)) กลุ่มใช้ PR-AUC เป็นหลักเพราะข้อมูลมีเครื่องเสียเพียง 3.39%
+- **ONNX float32** แจ้งเตือนเหมือน PyTorch ทุกเครื่อง ใช้เวลา 23 ไมโครวินาทีต่อเครื่อง เทียบกับ 99 ไมโครวินาทีของ PyTorch
+- **ONNX int8** ไฟล์เล็กลงเหลือ 7.7 KB แต่จับได้ 44/51 และต้นทุนเพิ่มเป็น 98 จึงไม่แนะนำ Web App ใช้ `model.pt`
+
 ## โครงสร้างไฟล์
 
 ```
@@ -136,15 +177,25 @@ machineguard_pongsapak/
 │   ├── export_summary.py          สรุปผล tuning → models/summary.json
 │   ├── extra_analysis.py          ชุดผสม, learning curve, confusion matrix, recall แยกชนิด, LR/RF → models/analysis.json
 │   ├── error_analysis.py          เครื่องที่พลาดและแจ้งเตือนผิดบนชุดทดสอบ → models/analysis.json (errors)
+│   ├── random_search.py           Random Search 60 การตั้งค่า × 5 seeds → results/random_search.json
+│   ├── repeated_cv.py             ตรวจซ้ำตัวที่ดีที่สุดด้วย 5-Fold 10 รอบ → results/repeated_cv.json
+│   ├── wider_search.py            Random Search 200 การตั้งค่าและ 5 ตัวเฉลี่ยกัน → results/wider_search.json
+│   ├── export_runs.py             บันทึกการเทรนทุกครั้งเป็นตาราง → results/experiment_*.csv
+│   ├── ensemble_check.py          วัด 5 ตัวเฉลี่ยกันบนชุดทดสอบ → results/ensemble.json
+│   ├── roc_analysis.py            ROC, specificity, NPV → results/roc.json
+│   ├── explain_model.py           SHAP ของชุดทดสอบ → results/shap.json
+│   ├── export_onnx.py             ONNX float32 และ int8 → models/*.onnx, results/onnx.json
 │   ├── make_figures.py            สร้างกราฟทั้งหมด → figures/
 │   └── report_figure.py           รูปที่ 1–2 ของรายงาน Word (ต้องมีฟอนต์ TH Sarabun New)
-├── train_final.py                 เทรนโมเดลสุดท้าย, เลือก threshold, วัดผล test ครั้งเดียว, 5-Fold CV
-├── models/                        model.pt, scaler.joblib, model_meta.json, summary.json, analysis.json
-├── results/                       ผลดิบ phase1.json, phase2.json, final.json
+├── train_final.py                 เทรนโมเดลสุดท้าย, เลือก threshold, วัดผล test, 5-Fold CV
+├── models/                        model.pt, scaler.joblib, model_meta.json, summary.json, analysis.json, model.onnx
+├── results/                       ผลดิบทุกการทดลอง (JSON และ CSV)
+├── extension_lstm/                ส่วนเสริม: ทำนายอายุที่เหลือของเครื่องยนต์ด้วย MLP และ LSTM (NASA C-MAPSS)
 ├── figures/                       กราฟ PNG และภาพหน้าเว็บ
 ├── app/
 │   ├── app.py                     Flask routes
 │   ├── predictor.py               โหลดโมเดลและทำนาย
+│   ├── explain.py                 SHAP ของเครื่องที่เลือก
 │   ├── indicators.py              ตัวชี้วัดที่บอกต้นเหตุ
 │   ├── validation.py              ตรวจค่าที่กรอกและไฟล์ CSV
 │   ├── templates/index.html       โครงหน้าเว็บ
@@ -153,7 +204,8 @@ machineguard_pongsapak/
 ├── notebooks/                     โน้ตบุ๊ก Colab ที่รวมทุกขั้นตอน (Run all ได้)
 ├── start_web.bat                  ดับเบิลคลิกเพื่อเปิดเว็บบน Windows
 ├── deploy_space.py                เตรียมไฟล์สำหรับ Hugging Face Space (ไม่บังคับ)
-└── requirements.txt               เวอร์ชัน library ที่ใช้จริง
+├── requirements.txt               เวอร์ชัน library ที่ใช้จริง
+└── requirements-analysis.txt      library เพิ่มสำหรับ SHAP และ ONNX (เว็บไม่ต้องใช้)
 ```
 
 ## วิธีติดตั้ง
@@ -179,13 +231,32 @@ pip install -r requirements.txt
 python -m experiments.run_experiments --phase 1    # tuning ทีละปัจจัย 32 config × 5 seeds
 python -m experiments.run_experiments --phase 2    # ชุดผสม 9 config × 5 seeds
 python train_final.py                              # โมเดลสุดท้าย + threshold + ผล test + บันทึก models/
-python -m experiments.export_summary               # models/summary.json
 python -m experiments.extra_analysis               # models/analysis.json
 python -m experiments.error_analysis               # เพิ่มส่วน errors ใน models/analysis.json
-python -m experiments.make_figures                 # figures/*.png
+python -m experiments.roc_analysis                 # results/roc.json
 ```
 
 ใช้เวลารวมประมาณ 5–10 นาทีบน CPU (ขั้น tuning รันขนานหลาย process)
+
+การค้นหาเพิ่มเติม SHAP และ ONNX (`wider_search` ใช้เวลาเกือบ 2 ชั่วโมงบน CPU 14 process และหยุดแล้วรันต่อได้)
+
+```bash
+pip install -r requirements-analysis.txt
+python -m experiments.random_search
+python -m experiments.repeated_cv
+python -m experiments.wider_search
+python -m experiments.export_runs                  # results/experiment_*.csv
+python -m experiments.ensemble_check               # results/ensemble.json
+python -m experiments.explain_model                # results/shap.json
+python -m experiments.export_onnx                  # models/*.onnx
+```
+
+สร้างไฟล์สรุปและกราฟเป็นขั้นสุดท้าย เพราะอ่านผลจากทุกขั้นด้านบน
+
+```bash
+python -m experiments.export_summary               # models/summary.json
+python -m experiments.make_figures                 # figures/*.png
+```
 
 **หรือใช้ Google Colab:** เปิด [`notebooks/Xenu_Predictive_Maintenance_MLP.ipynb`](notebooks/Xenu_Predictive_Maintenance_MLP.ipynb) แล้วกด Runtime → Run all ได้เลย ใช้เวลาประมาณ 20–30 นาที
 
@@ -195,7 +266,7 @@ python -m experiments.make_figures                 # figures/*.png
 - การแบ่งข้อมูล, K-Fold, Logistic Regression และ Random Forest ใช้ `random_state=42`
 - ใช้ 5 seeds: 42, 7, 123, 2024, 31337
 - รันซ้ำบนเครื่องเดียวกันด้วยเวอร์ชัน library เดียวกันจะได้ผลตรงกัน (ทดสอบแล้ว: ติดตั้งใหม่และรันทั้ง pipeline ได้ตัวเลขตรงกันทุกค่า)
-- จำนวน CPU thread มีผลกับผลลัพธ์ในระดับทศนิยม: `run_experiments.py` ใช้ 1 thread ต่อ process ส่วน `train_final.py` และ `extra_analysis.py` ใช้ 4 thread
+- จำนวน CPU thread มีผลกับผลลัพธ์ในระดับทศนิยม: `run_experiments.py` ใช้ 1 thread ต่อ process ส่วน `train_final.py`, `extra_analysis.py`, `roc_analysis.py` และ `ensemble_check.py` ใช้ 4 thread
 - ถ้ารันบนเครื่องอื่น, PyTorch เวอร์ชันอื่น หรือบน Colab ตัวเลขอาจต่างเล็กน้อย
 
 ## วิธีรัน Web App
@@ -217,15 +288,18 @@ python -m app.app
   - การ์ดความเสียหาย 4 แบบ กดแล้วเปิดหน้าตรวจพร้อมเครื่องตัวอย่างจากชุดทดสอบ
 - **ตรวจเครื่องเดียว**
   - ปรับค่าเซนเซอร์แล้วดูความน่าจะเป็นที่เครื่องจะเสียได้ทันที
-  - สถานะ ปกติ / เฝ้าระวัง / เสี่ยง และตัวชี้วัดที่บอกต้นเหตุ
+  - ระดับความเร่งด่วน P1 / P2 / P3 และตัวชี้วัดที่บอกต้นเหตุ
+  - กราฟ SHAP ว่าโมเดลใช้ค่าไหนตัดสินเครื่องนี้
   - กราฟ What-if ที่เลือกตัวแปรตามต้นเหตุให้อัตโนมัติ
   - ถ้าค่าเซนเซอร์อยู่นอกช่วงข้อมูลเทรน จะมีป้ายเตือนใต้ช่องนั้น
 - **ตรวจทั้งไลน์การผลิต**
   - ทำนายชุดทดสอบ 1,500 เครื่อง หรืออัปโหลด CSV ของตัวเอง
-  - ปรับเกณฑ์แจ้งเตือนได้ และดูกราฟต้นทุน แผนที่ความเสี่ยง และตารางเรียงตามความเสี่ยง
+  - แบ่งเครื่องเป็น P1 ตรวจทันที (ความน่าจะเป็นถึงเกณฑ์), P2 วางแผนเปลี่ยนเครื่องมือ (สึกตั้งแต่ 200 นาที) และ P3 เดินเครื่องต่อ พร้อมเหตุผลของแต่ละเครื่อง
+  - P2 เป็นกฎเสริมนอกโมเดล ไม่นับในผลของโมเดลและต้นทุน
+  - ปรับเกณฑ์แจ้งเตือนได้ และดูกราฟต้นทุน แผนที่ความเสี่ยง และตารางเรียงตามความเร่งด่วน
 - **เกี่ยวกับโมเดล**
   - การเตรียมข้อมูล, สถาปัตยกรรม และผลการจูน
-  - ชุดผสม, Learning curve, Confusion matrix, Recall แยกชนิด, การเทียบกับ LR/RF และ Error analysis
+  - ชุดผสม, การทดลอง 5 ตัวเฉลี่ยกัน, Learning curve, Confusion matrix, Recall แยกชนิด, การเทียบกับ LR/RF และ Error analysis
 
 ปุ่มพระจันทร์มุมขวาบนใช้สลับโหมดมืด
 
@@ -235,6 +309,7 @@ python -m app.app
 |---|---|
 | `GET /api/info` | ข้อมูลโมเดล, เกณฑ์, ช่วงข้อมูล, ผลวิเคราะห์ |
 | `POST /api/predict` | JSON `{type, air_temp, process_temp, rpm, torque, tool_wear}` → ความน่าจะเป็น, สถานะ, ตัวชี้วัด |
+| `POST /api/explain` | JSON เหมือน predict → ค่า SHAP ของแต่ละตัวแปร |
 | `POST /api/whatif` | เหมือน predict และเพิ่ม `variable` → เส้นความน่าจะเป็นเมื่อเปลี่ยนตัวแปรนั้น |
 | `GET /api/sample` | ทำนายชุดทดสอบ 1,500 เครื่อง |
 | `POST /api/batch` | อัปโหลด CSV (คอลัมน์เดียวกับ AI4I) → ทำนายทุกแถว |
@@ -258,7 +333,7 @@ python -m unittest
 5. StandardScaler fit กับ train เท่านั้น
 6. Feature engineering: `Temp diff = Process − Air temp`, `Power = Torque × rpm × 2π/60`, `Strain = Tool wear × Torque`
 
-การเลือก config และ threshold ใช้ validation ทั้งหมด ส่วน test ใช้วัดผลครั้งเดียวตอนท้าย
+การเลือกการตั้งค่าและ threshold ใช้ข้อมูล train และ validation เท่านั้น โมเดลสุดท้ายวัดบนชุดทดสอบหลังเลือกเสร็จแล้ว ต่อมาวัดแบบ 5 ตัวเฉลี่ยกันบนชุดทดสอบเดียวกันเพิ่ม และเขียนผลของทั้งสองแบบไว้ในหัวข้อการค้นหาเพิ่มเติม
 
 ## ข้อจำกัด
 

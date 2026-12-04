@@ -8,7 +8,7 @@ xenu_outputs.zip
 hf-space/
 xenu-hf-space.zip
 results/*.log
-.claude/
 ~$*.docx
 /backup/
 /report/
+.cache/

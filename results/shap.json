@@ -1,0 +1,254 @@
+{
+ "method": "exact Shapley values of the log-odds",
+ "n_background": 100,
+ "background_seed": 42,
+ "n_explained": 1500,
+ "base_value": -11.391904211044311,
+ "max_additivity_gap": 5.7220458593576495e-06,
+ "mean_abs_shap": [
+  {
+   "feature": "Torque [Nm]",
+   "value": 3.250822193830376
+  },
+  {
+   "feature": "Power [W]",
+   "value": 2.5579705527952665
+  },
+  {
+   "feature": "Strain [min*Nm]",
+   "value": 2.034510946361982
+  },
+  {
+   "feature": "Rotational speed [rpm]",
+   "value": 1.4607165394791208
+  },
+  {
+   "feature": "Air temperature [K]",
+   "value": 1.3310157119092585
+  },
+  {
+   "feature": "Process temperature [K]",
+   "value": 1.3214297373980586
+  },
+  {
+   "feature": "Type",
+   "value": 0.9283438891114832
+  },
+  {
+   "feature": "Tool wear [min]",
+   "value": 0.8936659347754676
+  },
+  {
+   "feature": "Temp diff [K]",
+   "value": 0.7425132747850072
+  }
+ ],
+ "by_failure_type": {
+  "HDF": {
+   "machines": 18,
+   "mean_shap": [
+    {
+     "feature": "Torque [Nm]",
+     "value": 7.663975740905493
+    },
+    {
+     "feature": "Power [W]",
+     "value": -3.9317337140962345
+    },
+    {
+     "feature": "Air temperature [K]",
+     "value": 2.8410544733494536
+    },
+    {
+     "feature": "Temp diff [K]",
+     "value": 2.3718015940553685
+    },
+    {
+     "feature": "Strain [min*Nm]",
+     "value": 1.9960328860941376
+    },
+    {
+     "feature": "Rotational speed [rpm]",
+     "value": 1.3570552779398493
+    },
+    {
+     "feature": "Process temperature [K]",
+     "value": 1.319059413997501
+    },
+    {
+     "feature": "Type",
+     "value": 0.18118554407697834
+    },
+    {
+     "feature": "Tool wear [min]",
+     "value": 0.10997633538990602
+    }
+   ]
+  },
+  "PWF": {
+   "machines": 13,
+   "mean_shap": [
+    {
+     "feature": "Torque [Nm]",
+     "value": 6.461820398971458
+    },
+    {
+     "feature": "Rotational speed [rpm]",
+     "value": 5.037954881986218
+    },
+    {
+     "feature": "Power [W]",
+     "value": 2.75119755775353
+    },
+    {
+     "feature": "Strain [min*Nm]",
+     "value": 0.87435376605275
+    },
+    {
+     "feature": "Process temperature [K]",
+     "value": 0.29743517044601986
+    },
+    {
+     "feature": "Air temperature [K]",
+     "value": 0.21381424779363606
+    },
+    {
+     "feature": "Temp diff [K]",
+     "value": 0.18344188963445116
+    },
+    {
+     "feature": "Tool wear [min]",
+     "value": 0.1505147375878609
+    },
+    {
+     "feature": "Type",
+     "value": 0.1497863301744604
+    }
+   ]
+  },
+  "OSF": {
+   "machines": 15,
+   "mean_shap": [
+    {
+     "feature": "Strain [min*Nm]",
+     "value": 11.869783651888515
+    },
+    {
+     "feature": "Torque [Nm]",
+     "value": 8.636014019190789
+    },
+    {
+     "feature": "Tool wear [min]",
+     "value": 3.853608098437794
+    },
+    {
+     "feature": "Power [W]",
+     "value": -3.3707087281412913
+    },
+    {
+     "feature": "Rotational speed [rpm]",
+     "value": -2.9246367528751542
+    },
+    {
+     "feature": "Air temperature [K]",
+     "value": -0.3949778007289849
+    },
+    {
+     "feature": "Type",
+     "value": 0.2988189453468499
+    },
+    {
+     "feature": "Temp diff [K]",
+     "value": 0.28076267294209073
+    },
+    {
+     "feature": "Process temperature [K]",
+     "value": -0.2602345120206858
+    }
+   ]
+  },
+  "TWF": {
+   "machines": 8,
+   "mean_shap": [
+    {
+     "feature": "Strain [min*Nm]",
+     "value": 4.266350355585403
+    },
+    {
+     "feature": "Tool wear [min]",
+     "value": 2.703336205405013
+    },
+    {
+     "feature": "Power [W]",
+     "value": 2.3082310242556097
+    },
+    {
+     "feature": "Torque [Nm]",
+     "value": -0.5420632460565167
+    },
+    {
+     "feature": "Rotational speed [rpm]",
+     "value": 0.5059950934098802
+    },
+    {
+     "feature": "Air temperature [K]",
+     "value": -0.39773159937193525
+    },
+    {
+     "feature": "Type",
+     "value": 0.10599080862641663
+    },
+    {
+     "feature": "Process temperature [K]",
+     "value": 0.08609597284847174
+    },
+    {
+     "feature": "Temp diff [K]",
+     "value": 0.0213341390455987
+    }
+   ]
+  }
+ },
+ "example": {
+  "id": "L50864",
+  "log_odds": 5.2829108238220215,
+  "shap": [
+   {
+    "feature": "Torque [Nm]",
+    "value": 11.099229903628197
+   },
+   {
+    "feature": "Strain [min*Nm]",
+    "value": 8.046926198277768
+   },
+   {
+    "feature": "Power [W]",
+    "value": -2.8906171166550774
+   },
+   {
+    "feature": "Rotational speed [rpm]",
+    "value": -2.8527071128272774
+   },
+   {
+    "feature": "Air temperature [K]",
+    "value": 1.2564147772702328
+   },
+   {
+    "feature": "Process temperature [K]",
+    "value": 0.8590638804111249
+   },
+   {
+    "feature": "Tool wear [min]",
+    "value": 0.7859853870962857
+   },
+   {
+    "feature": "Type",
+    "value": 0.4721449689931237
+   },
+   {
+    "feature": "Temp diff [K]",
+    "value": -0.10162489765366416
+   }
+  ]
+ }
+}

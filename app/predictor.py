@@ -12,6 +12,7 @@ import torch
 
 from src.data import SENSOR_COLS, TARGET, build_features, split_raw
 from src.model import MLP, count_params
+from src.rules import RISK, WEAR_MAX, check, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = Path(os.environ.get("XENU_MODEL_DIR", ROOT / "models"))
@@ -49,9 +50,16 @@ _probe = pd.DataFrame([{"Type": "L", **{c: 0.0 for c in SENSOR_COLS}}])
 if list(build_features(_probe, CFG["engineered"]).columns) != META["features"]:
     raise RuntimeError("feature order in model_meta.json does not match src.data.build_features")
 
-TRAIN, _, TEST = split_raw()
+TRAIN, VAL, TEST = split_raw()
 NORMAL_RANGE = {k: [float(TRAIN[c].quantile(q)) for q in (0.05, 0.95)] for k, (c, _, _) in FIELDS.items()}
 TRAIN_RANGE = {k: [float(TRAIN[c].min()), float(TRAIN[c].max())] for k, (c, _, _) in FIELDS.items()}
+
+
+# why the tool-change rule starts at WEAR_MAX: counted on train + validation, never on the test set
+_seen = pd.concat([TRAIN, VAL])
+_worn = _seen["Tool wear [min]"] >= WEAR_MAX
+WEAR_RULE = {"limit": WEAR_MAX, "machines": int(_worn.sum()), "wear_failures": int(_seen["TWF"].sum()),
+             "wear_failures_covered": int(_seen.loc[_worn, "TWF"].sum())}
 
 
 def predict_frame(df: pd.DataFrame) -> np.ndarray:
@@ -70,6 +78,7 @@ def frame_to_rows(df: pd.DataFrame) -> list[dict]:
             "type": r["Type"],
             **{key: float(r[col]) for key, (col, _, _) in FIELDS.items()},
             "probability": round(float(p), 5),
+            "over_limit": [k for k, status in check(measure(r)).items() if status == RISK],
             "actual": int(r[TARGET]) if has_label else None,
         }
         for i, (r, p) in enumerate(zip(df.to_dict("records"), predict_frame(df)), start=1)

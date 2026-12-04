@@ -31,17 +31,19 @@ function setType(v) {
   document.querySelectorAll("#type-seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
 }
 
-function applyPreset(i) {
-  const p = S.info.presets[i];
-  S.preset = i;
+function applyPreset(i) { applyMachine(S.info.presets[i], i); }
+
+function applyMachine(p, preset = null) {
+  S.machine = p;
+  S.preset = preset;
   setType(p.type);
   for (const k of Object.keys(FIELD_META)) { $(`r-${k}`).value = p[k]; $(`n-${k}`).value = p[k]; }
-  document.querySelectorAll(".preset").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === i));
+  document.querySelectorAll(".preset").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === preset));
   predict();
 }
 
 function changed() {
-  S.preset = null;
+  S.preset = S.machine = null;
   document.querySelectorAll(".preset").forEach((b) => b.setAttribute("aria-pressed", "false"));
   clearTimeout(S.timer);
   S.timer = setTimeout(predict, 110);
@@ -73,6 +75,7 @@ async function predict() {
   renderIndicators(data.indicators, level);
   autoWhatif(data.indicators);
   loadWhatif();
+  loadExplain();
 }
 
 const G = { cx: 150, cy: 150, r: 112, w: 22 };
@@ -121,22 +124,24 @@ function animateGauge(to, level) {
 
 function renderVerdict(d, level) {
   const risks = d.indicators.filter((i) => i.status === "risk").map((i) => i.short);
-  const watches = d.indicators.filter((i) => i.status === "watch").map((i) => i.short);
   const thr = Math.round(d.threshold * 100);
-  $("status").className = `status ${level}`;
-  $("status").innerHTML = level === "alert" ? `<span class="dot"></span>เสี่ยง · แจ้งเตือน` : level === "watch" ? `<span class="dot"></span>เฝ้าระวัง` : `${ICON.ok}ปกติ`;
-  $("verdict-title").textContent = level === "alert" ? "ควรส่งช่างเข้าตรวจเครื่องนี้" : level === "watch" ? "ใกล้เกณฑ์แจ้งเตือน ควรเฝ้าระวัง" : "เดินเครื่องต่อได้ตามปกติ";
+  const n = priorityOf(d.probability, d.indicators.find((i) => i.key === "wear").value, d.threshold), plan = n === 2;
+  $("status").className = `status ${PRIORITY[n].cls}`;
+  $("status").innerHTML = `<b>${PRIORITY[n].code}</b>${PRIORITY[n].action}`;
+  $("verdict-title").textContent = level === "alert" ? "ควรส่งช่างเข้าตรวจเครื่องนี้" : plan ? "เดินเครื่องต่อได้ แต่ควรวางแผนเปลี่ยนเครื่องมือ" : level === "watch" ? "ใกล้เกณฑ์แจ้งเตือน ควรเฝ้าระวัง" : "เดินเครื่องต่อได้ตามปกติ";
   let text;
   if (level === "alert") text = `ความน่าจะเป็น ${pct(d.probability)}% สูงกว่าเกณฑ์แจ้งเตือน ${thr}%` + (risks.length ? ` ต้นเหตุ: ${risks.join(", ")}` : " ไม่มีตัวชี้วัดใดเกินเกณฑ์ชัดเจน แต่โมเดลเห็นรูปแบบที่คล้ายเครื่องที่เคยเสีย");
   else if (level === "watch") text = `ความน่าจะเป็น ${pct(d.probability)}% ยังต่ำกว่าเกณฑ์ ${thr}% แต่ห่างไม่ถึง 10%`;
   else text = `ความน่าจะเป็น ${pct(d.probability)}% ต่ำกว่าเกณฑ์แจ้งเตือน ${thr}%`;
-  if (level !== "alert" && (risks.length || watches.length)) text += ` · ควรจับตา: ${[...risks, ...watches].join(", ")}`;
+  const others = d.indicators.filter((i) => i.status !== "ok" && !(plan && i.key === "wear")).map((i) => i.short);
+  if (level !== "alert" && others.length) text += ` · ควรจับตา: ${others.join(", ")}`;
+  if (plan) text += ` · เครื่องมือสึกตั้งแต่ ${S.info.wear_rule.limit} นาที อาจแตกหักแบบสุ่มซึ่งโมเดลทำนายได้ยาก ควรเปลี่ยนตอนหยุดเครื่องตามแผน`;
   $("verdict-text").textContent = text;
   const facts = [];
-  if (S.preset !== null) {
-    const p = S.info.presets[S.preset];
+  if (S.machine) {
+    const p = S.machine;
     const right = (p.actual === 1) === d.alert;
-    facts.push(`<span class="fact">เครื่อง <b>${esc(p.id)}</b> · ผลจริง <b>${p.actual ? "เสีย" : "ไม่เสีย"}</b> · โมเดล<b>${right ? "ทายถูก" : "ทายพลาด"}</b></span>`);
+    facts.push(`<span class="fact">เครื่อง <b>${esc(p.id)}</b>` + (p.actual === null ? "" : ` · ผลจริง <b>${p.actual ? "เสีย" : "ไม่เสีย"}</b> · โมเดล<b>${right ? "ทายถูก" : "ทายพลาด"}</b>`) + "</span>");
   } else facts.push(`<span class="fact">ค่าที่ปรับเอง</span>`);
   facts.push(`<span class="fact">ทำนายใน <b>${d.latency_ms} ms</b></span>`);
   $("facts").innerHTML = facts.join("");
@@ -158,6 +163,33 @@ function renderIndicators(list, level) {
       <div class="ind-bar"><div class="safe" style="left:${s0}%;width:${s1 - s0}%"></div>${zones}<div class="mark" style="left:${pos(d.value)}%"></div></div>
       <div class="ind-note">${esc(d.note)}</div>
     </div>`;
+  }).join("");
+}
+
+const FACTOR = {
+  "Air temperature [K]": ["อุณหภูมิอากาศ", "K", 1], "Process temperature [K]": ["อุณหภูมิกระบวนการ", "K", 1],
+  "Rotational speed [rpm]": ["รอบหมุน", "rpm", 0], "Torque [Nm]": ["แรงบิด", "Nm", 1], "Tool wear [min]": ["การสึกของเครื่องมือ", "นาที", 0],
+  "Temp diff [K]": ["ผลต่างอุณหภูมิ", "K", 1], "Power [W]": ["กำลังเครื่อง", "W", 0], "Strain [min*Nm]": ["แรงกระทำต่อเครื่องมือ", "min·Nm", 0],
+};
+const factorName = (f) => (f.feature === "Type" ? "เกรดสินค้า" : FACTOR[f.feature][0]);
+
+async function loadExplain() {
+  const request = ++S.explainRequest;
+  const { data, errors } = await api("/api/explain", postJSON(formBody()));
+  if (!errors && request === S.explainRequest) renderExplain(data);
+}
+
+function renderExplain(d) {
+  const top = Math.max(...d.factors.map((f) => Math.abs(f.shap)));
+  const up = d.factors.find((f) => f.shap > 0), down = d.factors.find((f) => f.shap < 0);
+  const say = (f, what) => `<b>${factorName(f)}</b> ${what}มากที่สุด (${f.shap > 0 ? "+" : "−"}${fmt(Math.abs(f.shap), 2)})`;
+  $("shap-text").innerHTML = [up && say(up, "ดันความเสี่ยงขึ้น"), down && say(down, "ช่วยลดความเสี่ยง")].filter(Boolean).join(" · ");
+  $("shap").innerHTML = d.factors.map((f) => {
+    const [, unit, dec] = FACTOR[f.feature] || [], w = Math.abs(f.shap) / top * 50, rise = f.shap > 0;
+    const value = f.feature === "Type" ? esc(f.value) : `${fmt(f.value, dec)} ${unit}`;
+    return `<li><span class="name">${factorName(f)}<small>${value}</small></span>
+      <span class="bar"><i class="${rise ? "up" : "down"}" style="width:${w}%;${rise ? "left" : "right"}:50%"></i></span>
+      <span class="val">${rise ? "+" : "−"}${fmt(Math.abs(f.shap), 2)}</span></li>`;
   }).join("");
 }
 

@@ -1,10 +1,13 @@
 """The web API answers correctly and never crashes on bad input."""
 import io
+import json
 import unittest
+from pathlib import Path
 
 from app.app import app
 from app.validation import MAX_UPLOAD_MB
 
+ROOT = Path(__file__).resolve().parents[1]
 HEADER = "Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min]"
 GOOD = "L,300,310,1500,40,10"
 MACHINE = {"type": "L", "air_temp": 300, "process_temp": 310, "rpm": 1500, "torque": 40, "tool_wear": 10}
@@ -39,6 +42,22 @@ class WebTest(unittest.TestCase):
         alerts = [r for r in rows if r["probability"] >= 0.18]
         self.assertEqual((len(rows), len(alerts), sum(r["actual"] for r in alerts)), (1500, 72, 45))
 
+    def test_tool_change_rule_covers_the_missed_wear_failure(self):
+        info = self.client.get("/api/info").get_json()
+        preset = next(p for p in info["presets"] if p["code"] == "TWF")
+        self.assertFalse(self.client.post("/api/predict", json=preset).get_json()["alert"])
+        self.assertGreaterEqual(preset["tool_wear"], info["wear_rule"]["limit"])
+        self.assertEqual(info["wear_rule"]["wear_failures_covered"], info["wear_rule"]["wear_failures"])
+
+    def test_shap_values_add_up_and_match_the_saved_analysis(self):
+        saved = json.loads((ROOT / "results" / "shap.json").read_text(encoding="utf-8"))["example"]
+        preset = next(p for p in self.client.get("/api/info").get_json()["presets"] if p["id"] == saved["id"])
+        res = self.client.post("/api/explain", json=preset).get_json()
+        self.assertAlmostEqual(res["base"] + sum(f["shap"] for f in res["factors"]), res["log_odds"], places=4)
+        expected = {f["feature"]: f["value"] for f in saved["shap"]}
+        for f in res["factors"]:
+            self.assertAlmostEqual(f["shap"], expected[f["feature"]], places=3)
+
     def test_whatif_curve(self):
         res = self.client.post("/api/whatif", json={**MACHINE, "variable": "torque"}).get_json()
         self.assertEqual(len(res["x"]), len(res["p"]))
@@ -48,7 +67,7 @@ class WebTest(unittest.TestCase):
         bodies = [[1, 2], 5, "x", None, {}, {**MACHINE, "type": "X"}, {**MACHINE, "rpm": "abc"}, {**MACHINE, "rpm": 1e9},
                   {**MACHINE, "torque": float("inf")}, {**MACHINE, "torque": float("nan")}]
         for body in bodies:
-            for url in ("/api/predict", "/api/whatif"):
+            for url in ("/api/predict", "/api/explain", "/api/whatif"):
                 with self.subTest(url=url, body=body):
                     res = self.client.post(url, json=body)
                     self.assertEqual(res.status_code, 400)

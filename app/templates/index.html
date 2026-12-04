@@ -107,6 +107,21 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
           <div class="card">
             <div class="card-title">
               <div>
+                <h2>โมเดลใช้ค่าไหนตัดสินเครื่องนี้ (SHAP)</h2>
+                <div class="hint" id="shap-text"></div>
+              </div>
+            </div>
+            <ul class="shap" id="shap"></ul>
+            <div class="legend">
+              <span><i style="background:var(--accent)"></i>ดันความเสี่ยงขึ้น</span>
+              <span><i style="background:var(--primary)"></i>ช่วยลดความเสี่ยง</span>
+              <span class="hint">หน่วยเป็น log-odds เทียบกับเครื่องในชุดเทรน 100 เครื่อง · บอกว่าโมเดลมองค่าไหนสำคัญ ไม่ได้พิสูจน์ว่าเป็นสาเหตุที่เครื่องเสีย</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div>
                 <h2>ถ้าค่านี้เปลี่ยน ความเสี่ยงจะเป็นอย่างไร</h2>
                 <div class="hint">ค่าอื่นคงที่ตามที่ตั้งไว้ทางซ้าย · ชี้ที่กราฟเพื่อดูค่า</div>
               </div>
@@ -128,7 +143,7 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
     <section class="panel" id="panel-batch" role="tabpanel" hidden>
       <div class="page-head">
         <h2>ตรวจทั้งไลน์การผลิต</h2>
-        <p>ตรวจหลายเครื่องพร้อมกัน เรียงตามความเสี่ยง แล้วเลือกเกณฑ์แจ้งเตือนจากต้นทุน</p>
+        <p>ตรวจหลายเครื่องพร้อมกัน เรียงตามความเร่งด่วน แล้วเลือกเกณฑ์แจ้งเตือนจากต้นทุน</p>
       </div>
       <div class="card">
         <div class="toolbar">
@@ -147,6 +162,8 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
       </div>
 
       <div class="stats" id="stats"></div>
+      <div class="levels" id="levels"></div>
+      <p class="hint level-why" id="level-why"></p>
 
       <div class="two">
         <div class="card">
@@ -163,19 +180,24 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
 
       <div class="card">
         <div class="card-title">
-          <h2>รายการเครื่องเรียงตามความเสี่ยง</h2>
+          <h2>รายการเครื่องเรียงตามความเร่งด่วน</h2>
           <div class="table-tools">
             <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3 3"/></svg><input id="search" placeholder="ค้นหารหัสเครื่อง" aria-label="ค้นหารหัสเครื่อง"></label>
-            <label class="chk"><input type="checkbox" id="only-alert"> เฉพาะที่แจ้งเตือน</label>
+            <div class="seg small" id="level-seg" role="group" aria-label="ระดับความเร่งด่วน">
+              <button type="button" data-v="0" aria-pressed="true">ทั้งหมด</button>
+              <button type="button" data-v="1" aria-pressed="false">P1</button>
+              <button type="button" data-v="2" aria-pressed="false">P2</button>
+              <button type="button" data-v="3" aria-pressed="false">P3</button>
+            </div>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead><tr>
               <th>#</th><th>รหัสเครื่อง</th><th>เกรด</th><th>รอบหมุน (rpm)</th><th>แรงบิด (Nm)</th>
-              <th>สึก (นาที)</th><th>ความน่าจะเป็น</th><th>สถานะ</th><th class="col-actual">ผลจริง</th>
+              <th>สึก (นาที)</th><th>ความน่าจะเป็น</th><th>ระดับ</th><th class="reason">เหตุผล</th><th class="col-actual">ผลจริง</th>
             </tr></thead>
-            <tbody id="tbody"><tr><td colspan="9" class="empty">กด “ใช้ชุดทดสอบ 1,500 เครื่อง” หรืออัปโหลดไฟล์ CSV</td></tr></tbody>
+            <tbody id="tbody"><tr><td colspan="10" class="empty">กด “ใช้ชุดทดสอบ 1,500 เครื่อง” หรืออัปโหลดไฟล์ CSV</td></tr></tbody>
           </table>
         </div>
         <div class="hint" id="table-note" style="margin-top:10px"></div>
@@ -241,6 +263,14 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
         <p class="hint" style="margin:10px 0 0">Baseline ใช้การตั้งค่าเดียวกับที่นำเสนอใน Week 12 แต่เทรนใหม่ด้วยโค้ดชุดปัจจุบัน ตัวเลขจึงต่างจากสไลด์ Week 12 (บน validation: F1 0.630 เทียบกับ 0.673, PR-AUC 0.678 เทียบกับ 0.707)</p>
       </div>
 
+      <div class="card" id="ens-card" hidden>
+        <div class="card-title"><div><h2>การทดลองเพิ่มเติม: เฉลี่ย MLP หลายตัว</h2><div class="hint" id="ens-hint"></div></div></div>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>วัดบน</th><th>โมเดล</th><th class="r">PR-AUC</th><th class="r">พลาด</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุน</th></tr></thead><tbody id="ens-table"></tbody></table>
+        </div>
+        <p class="prose" id="ens-summary" style="margin-top:14px"></p>
+      </div>
+
       <div class="card" id="lc-card" hidden>
         <div class="card-title"><div><h2>Learning curve ของโมเดลสุดท้าย</h2><div class="hint" id="lc-hint"></div></div></div>
         <div class="chart" id="lc-chart"></div>
@@ -287,7 +317,7 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
       <div class="card" id="limits">
         <h2 style="margin-bottom:8px">ข้อจำกัด</h2>
         <ul class="limits">
-          <li id="limit-twf">Tool wear failure เกิดแบบสุ่มเมื่อเครื่องมือสึก 200–240 นาที โมเดลจึงยังจับเคสกลุ่มนี้ได้ไม่ดี<span id="limit-twf-num"></span></li>
+          <li id="limit-twf">Tool wear failure เกิดแบบสุ่มเมื่อเครื่องมือสึก 200–240 นาที โมเดลจึงยังจับเคสกลุ่มนี้ได้ไม่ดี<span id="limit-twf-num"></span> ระบบจึงมีกฎเสริมแนะนำให้วางแผนเปลี่ยนเครื่องมือเมื่อสึกตั้งแต่ 200 นาที</li>
           <li>ต้นทุน 10:1 เป็นสมมติฐานของกลุ่ม ถ้าโรงงานจริงมีสัดส่วนต่างไปควรเลือกเกณฑ์ใหม่ (ปรับได้ในแท็บ “ตรวจทั้งไลน์การผลิต”)</li>
           <li>AI4I 2020 เป็นข้อมูลสังเคราะห์ ก่อนใช้งานจริงต้องเทรนและทดสอบกับข้อมูลเซนเซอร์ของโรงงานนั้น</li>
         </ul>

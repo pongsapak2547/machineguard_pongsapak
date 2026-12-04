@@ -1,0 +1,167 @@
+{
+ "comparisons": [
+  {
+   "model": "mlp_window",
+   "against": "mlp_latest",
+   "rmse_diff": -3.2274739599133597,
+   "ci95": [
+    -6.14779820223346,
+    -0.12013141844370506
+   ],
+   "better_seeds": 5,
+   "seeds": 5
+  },
+  {
+   "model": "lstm_window",
+   "against": "mlp_latest",
+   "rmse_diff": -2.9010629287639285,
+   "ci95": [
+    -5.698903889817717,
+    -0.14218212447047918
+   ],
+   "better_seeds": 5,
+   "seeds": 5
+  },
+  {
+   "model": "lstm_window",
+   "against": "mlp_window",
+   "rmse_diff": 0.326411031149431,
+   "ci95": [
+    -0.8889549752710959,
+    1.5918453621796598
+   ],
+   "better_seeds": 0,
+   "seeds": 5
+  }
+ ],
+ "levels": {
+  "mlp_latest": {
+   "P1": {
+    "engines_mean": 18.6,
+    "true_le_30_mean": 17.8,
+    "true_le_60_mean": 18.6
+   },
+   "P2": {
+    "engines_mean": 17.6,
+    "true_le_30_mean": 6.4,
+    "true_le_60_mean": 15.6
+   },
+   "P3": {
+    "engines_mean": 63.8,
+    "true_le_30_mean": 0.8,
+    "true_le_60_mean": 4.8
+   }
+  },
+  "mlp_window": {
+   "P1": {
+    "engines_mean": 20.2,
+    "true_le_30_mean": 20.0,
+    "true_le_60_mean": 20.2
+   },
+   "P2": {
+    "engines_mean": 17.6,
+    "true_le_30_mean": 5.0,
+    "true_le_60_mean": 14.8
+   },
+   "P3": {
+    "engines_mean": 62.2,
+    "true_le_30_mean": 0.0,
+    "true_le_60_mean": 4.0
+   }
+  },
+  "lstm_window": {
+   "P1": {
+    "engines_mean": 22.2,
+    "true_le_30_mean": 20.6,
+    "true_le_60_mean": 22.2
+   },
+   "P2": {
+    "engines_mean": 13.0,
+    "true_le_30_mean": 4.4,
+    "true_le_60_mean": 11.8
+   },
+   "P3": {
+    "engines_mean": 64.8,
+    "true_le_30_mean": 0.0,
+    "true_le_60_mean": 5.0
+   }
+  }
+ },
+ "alerts": {
+  "mlp_latest": {
+   "due": 25,
+   "caught": [
+    18,
+    18,
+    18,
+    18,
+    17
+   ],
+   "missed": [
+    7,
+    7,
+    7,
+    7,
+    8
+   ],
+   "false_alarms": [
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "cost_mean": 72.8
+  },
+  "mlp_window": {
+   "due": 25,
+   "caught": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "missed": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "false_alarms": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "cost_mean": 50.2
+  },
+  "lstm_window": {
+   "due": 25,
+   "caught": [
+    21,
+    20,
+    20,
+    21,
+    21
+   ],
+   "missed": [
+    4,
+    5,
+    5,
+    4,
+    4
+   ],
+   "false_alarms": [
+    2,
+    2,
+    1,
+    2,
+    1
+   ],
+   "cost_mean": 45.6
+  }
+ }
+}

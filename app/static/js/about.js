@@ -40,6 +40,20 @@ function renderAbout() {
   }).join("");
 }
 
+function renderEnsemble() {
+  const E = S.info.summary && S.info.summary.ensemble;
+  if (!E) return;
+  $("ens-card").hidden = false;
+  const cv = E.cross_validation, t = E.test, d = (v) => fmt(v, Number.isInteger(v) ? 0 : 1);
+  const many = `${E.members} ตัวเฉลี่ยกัน`;
+  const row = (where, name, m, cls = "") => `<tr class="${cls}"><td>${where}</td><td>${name}</td><td class="r">${m.pr_auc.toFixed(3)}</td><td class="r">${d(m.fn)}</td><td class="r">${d(m.fp)}</td><td class="r">${d(m.cost)}</td></tr>`;
+  $("ens-hint").textContent = `ตั้งค่าเหมือนโมเดลสุดท้ายทุกอย่าง ต่างกันที่ seed · เฉลี่ยความน่าจะเป็นก่อนตัดสินด้วยเกณฑ์เดียว`;
+  const cvName = `5-Fold ซ้ำ ${cv.passes} รอบ (${fmt(cv.machines)} เครื่อง)`, testName = `ชุดทดสอบ (${fmt(S.info.data.test)} เครื่อง)`;
+  $("ens-table").innerHTML = row(cvName, "ตัวเดียว", cv.single) + row(cvName, many, cv.ensemble)
+    + row(testName, "ตัวเดียว (โมเดลที่ใช้จริง)", t.single, "best") + row(testName, many, t.ensemble);
+  $("ens-summary").innerHTML = `การตรวจสอบไขว้ได้ต้นทุนลดลงจาก ${d(cv.single.cost)} เหลือ ${d(cv.ensemble.cost)} แต่บนชุดทดสอบต้นทุนเป็น ${d(t.ensemble.cost)} เทียบกับ ${d(t.single.cost)} ของตัวเดียว เพราะแจ้งเตือนผิด ${t.ensemble.fp} ครั้งเทียบกับ ${t.single.fp} ครั้ง แม้จับเครื่องเสียได้ ${t.ensemble.tp} เทียบกับ ${t.single.tp} เครื่อง <b>กลุ่มจึงใช้ MLP ตัวเดียวต่อ</b> · การตัดสินใจนี้ทำหลังเห็นผลชุดทดสอบของทั้งสองแบบ และชุดทดสอบมีเครื่องเสียเพียง ${t.single.tp + t.single.fn} เครื่อง จึงยังสรุปไม่ได้ว่าแบบไหนดีกว่าในระยะยาว`;
+}
+
 function mlpParams(nIn, hidden, bn) {
   let prev = nIn, n = 0;
   for (const h of hidden) { n += prev * h + h + (bn ? 2 * h : 0); prev = h; }

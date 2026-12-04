@@ -5,7 +5,9 @@ function setupBatch() {
   $("thr-val").textContent = S.thr.toFixed(2);
   $("thr").addEventListener("input", (e) => { S.thr = +e.target.value; $("thr-val").textContent = S.thr.toFixed(2); renderBatch(); });
   $("thr-reset").addEventListener("click", () => { S.thr = S.info.threshold; $("thr").value = S.thr; $("thr-val").textContent = S.thr.toFixed(2); renderBatch(); });
-  $("only-alert").addEventListener("change", renderTable);
+  $("level-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setLevel(+b.dataset.v); });
+  $("levels").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setLevel(+b.dataset.v === S.level ? 0 : +b.dataset.v); });
+  $("tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-i]"); if (tr) { openTab("single"); applyMachine(S.rows[+tr.dataset.i]); } });
   $("search").addEventListener("input", renderTable);
   $("load-sample").addEventListener("click", loadSample);
   $("upload").addEventListener("change", upload);
@@ -52,6 +54,41 @@ function setBatch(data) {
   renderBatch();
 }
 
+const rowLevel = (r) => priorityOf(r.probability, r.tool_wear, S.thr);
+
+// P1 เรียงตามความน่าจะเป็น, P2 เรียงตามการสึก, P3 เรียงตามความน่าจะเป็น
+function rankRows() {
+  S.rows.forEach((r) => { r.level = rowLevel(r); });
+  S.rows.sort((a, b) => a.level - b.level || (a.level === 2 ? b.tool_wear - a.tool_wear : 0) || b.probability - a.probability);
+}
+
+function reasonOf(r) {
+  const thr = Math.round(S.thr * 100), over = r.over_limit.map((k) => LIMIT_NAME[k]);
+  if (r.level === 1) return `ถึงเกณฑ์ ${thr}%` + (over.length ? ` · ${over.join(", ")}` : "");
+  if (r.level === 2) return `สึกถึง ${S.info.wear_rule.limit} นาที แต่เสี่ยงไม่ถึง ${thr}%`;
+  return levelOf(r.probability, S.thr) === "watch" ? `ใกล้เกณฑ์ ${thr}% ควรจับตา` : "ไม่เข้าเกณฑ์ P1 และ P2";
+}
+
+function setLevel(v) {
+  S.level = v;
+  document.querySelectorAll("#level-seg button, #levels button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === v));
+  renderTable();
+}
+
+function renderLevels() {
+  const thr = Math.round(S.thr * 100), w = S.info.wear_rule;
+  const rule = { 1: `ความน่าจะเป็นตั้งแต่ ${thr}%`, 2: `ไม่ถึง ${thr}% แต่สึกตั้งแต่ ${w.limit} นาที`, 3: "ไม่เข้าเกณฑ์ทั้งสองข้อ" };
+  $("levels").innerHTML = [1, 2, 3].map((n) => {
+    const list = S.rows.filter((r) => r.level === n), failed = list.filter((r) => r.actual === 1).length, p = PRIORITY[n];
+    return `<button type="button" class="level ${p.cls}" data-v="${n}" aria-pressed="${S.level === n}"><span class="code">${p.code}</span>
+      <span><b>${p.action}</b><small>${rule[n]}</small></span>
+      <span class="n">${fmt(list.length)}<small>${S.hasLabel ? `เสียจริง ${fmt(failed)}` : "เครื่อง"}</small></span></button>`;
+  }).join("");
+  $("level-why").innerHTML = `<b>เกณฑ์มาจากไหน:</b> ${Math.round(S.info.threshold * 100)}% คือเกณฑ์ที่ต้นทุนรวม ${S.info.cost.missed_failure}:${S.info.cost.false_alarm} ต่ำสุดบนชุด Validation`
+    + ` · ${w.limit} นาที เพราะเครื่องที่เสียจากเครื่องมือสึกในชุดเทรนและ Validation อยู่ในช่วงนี้ ${w.wear_failures_covered} จาก ${w.wear_failures} เครื่อง`
+    + ` แต่คิดเป็นแค่ ${(w.wear_failures_covered / w.machines * 100).toFixed(1)}% ของเครื่องที่สึกเท่านี้ จึงให้วางแผนเปลี่ยนแทนการหยุดเครื่องทันที · P2 เป็นกฎเสริมนอกโมเดล ไม่นับในการแจ้งเตือนและต้นทุนด้านบน`;
+}
+
 function batchCounts(t) {
   const alerts = S.rows.filter((r) => r.probability >= t);
   const pos = S.rows.filter((r) => r.actual === 1).length;
@@ -76,6 +113,8 @@ function renderBatch() {
     );
   }
   $("stats").innerHTML = stats.map((s) => `<div class="stat ${s.cls || ""}"><div class="k">${s.dot ? `<i style="background:${s.dot}"></i>` : ""}${s.k}</div><div class="v">${s.v}</div><div class="d">${s.d || "&nbsp;"}</div></div>`).join("");
+  rankRows();
+  renderLevels();
   drawCurve();
   drawScatter();
   renderTable();
@@ -143,26 +182,27 @@ function drawScatter() {
 function renderTable() {
   if (!S.rows.length) return;
   const q = $("search").value.trim().toLowerCase();
-  let list = $("only-alert").checked ? S.rows.filter((r) => r.probability >= S.thr) : S.rows;
+  let list = S.level ? S.rows.filter((r) => r.level === S.level) : S.rows;
   if (q) list = list.filter((r) => r.id.toLowerCase().includes(q));
   const shown = list.slice(0, 200);
   document.querySelectorAll(".col-actual").forEach((e) => (e.hidden = !S.hasLabel));
   $("tbody").innerHTML = shown.length ? shown.map((r) => {
-    const lv = levelOf(r.probability, S.thr), a = lv === "alert", rank = S.rows.indexOf(r) + 1;
+    const lv = levelOf(r.probability, S.thr), a = lv === "alert", i = S.rows.indexOf(r), p = PRIORITY[r.level];
     let truth = "";
     if (S.hasLabel) truth = r.actual ? (a ? `<span class="truth fail">เสีย</span>` : `<span class="truth miss">เสีย (พลาด)</span>`) : `<span class="truth">ไม่เสีย</span>`;
-    return `<tr><td>${rank}</td><td class="id">${esc(r.id)}</td><td>${esc(r.type)}</td>
+    return `<tr data-i="${i}"><td>${i + 1}</td><td class="id"><button type="button" class="link" title="ดูว่าทำไมเครื่องนี้ถึงเสี่ยง">${esc(r.id)}</button></td><td>${esc(r.type)}</td>
       <td>${fmt(r.rpm)}</td><td>${fmt(r.torque, 1)}</td><td>${fmt(r.tool_wear)}</td>
       <td><span class="pbar">${pct(r.probability)}%<i><b class="${lv}" style="width:${Math.max(r.probability * 100, 1)}%"></b></i></span></td>
-      <td>${a ? `<span class="tag alert">${ICON.alert}ส่งช่างตรวจ</span>` : lv === "watch" ? `<span class="tag watch">${ICON.alert}เฝ้าระวัง</span>` : `<span class="tag ok">${ICON.ok}ปกติ</span>`}</td>
+      <td><span class="tag ${p.cls}"><b>${p.code}</b>${p.action}</span></td>
+      <td class="reason">${reasonOf(r)}</td>
       ${S.hasLabel ? `<td>${truth}</td>` : ""}</tr>`;
-  }).join("") : `<tr><td colspan="9" class="empty">ไม่พบเครื่องตามเงื่อนไข</td></tr>`;
-  $("table-note").textContent = `แสดง ${fmt(shown.length)} จาก ${fmt(list.length)} แถว เรียงจากความเสี่ยงมากไปน้อย`;
+  }).join("") : `<tr><td colspan="10" class="empty">ไม่พบเครื่องตามเงื่อนไข</td></tr>`;
+  $("table-note").textContent = `แสดง ${fmt(shown.length)} จาก ${fmt(list.length)} แถว เรียงตามความเร่งด่วน P1 → P3 · คลิกแถวเพื่อดูเหตุผลจากโมเดล (SHAP)`;
 }
 
 function download() {
-  const head = ["id", "type", "air_temp_K", "process_temp_K", "rpm", "torque_Nm", "tool_wear_min", "failure_probability", "alert", "actual"];
-  const lines = S.rows.map((r) => [r.id, r.type, r.air_temp, r.process_temp, r.rpm, r.torque, r.tool_wear, r.probability, r.probability >= S.thr ? 1 : 0, r.actual ?? ""].join(","));
+  const head = ["id", "type", "air_temp_K", "process_temp_K", "rpm", "torque_Nm", "tool_wear_min", "failure_probability", "alert", "priority", "actual"];
+  const lines = S.rows.map((r) => [r.id, r.type, r.air_temp, r.process_temp, r.rpm, r.torque, r.tool_wear, r.probability, r.probability >= S.thr ? 1 : 0, PRIORITY[r.level].code, r.actual ?? ""].join(","));
   const blob = new Blob(["﻿" + [head.join(","), ...lines].join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

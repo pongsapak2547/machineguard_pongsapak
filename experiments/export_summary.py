@@ -62,6 +62,7 @@ def main():
             "final": test[keys[3]],
         },
         "kfold": fin.get("kfold5"),
+        "ensemble": json.loads((RES / "ensemble.json").read_text(encoding="utf-8")),
     }
     out = ROOT / "models" / "summary.json"
     out.write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -14,6 +14,7 @@ from flask import Flask, jsonify, render_template, request
 from src.data import TARGET
 
 from . import predictor as pm
+from .explain import explain
 from .indicators import indicators
 from .validation import MAX_UPLOAD_MB, InputError, parse_csv, parse_machine
 
@@ -56,6 +57,7 @@ def info():
         "summary": pm.SUMMARY,
         "analysis": pm.ANALYSIS,
         "max_upload_mb": MAX_UPLOAD_MB,
+        "wear_rule": pm.WEAR_RULE,
         "data": {"train": len(pm.TRAIN), "test": len(pm.TEST), "test_failures": int(pm.TEST[TARGET].sum())},
     })
 
@@ -69,6 +71,12 @@ def predict():
     latency_ms = (time.perf_counter() - start) * 1000
     return jsonify({"probability": p, "threshold": pm.THRESHOLD, "alert": p >= pm.THRESHOLD,
                     "indicators": indicators(row), "latency_ms": round(latency_ms, 2)})
+
+
+@app.post("/api/explain")
+def explain_machine():
+    """SHAP values of one machine: which inputs push the model's answer up or down."""
+    return jsonify(explain(parse_machine(request.get_json(silent=True))))
 
 
 @app.post("/api/whatif")

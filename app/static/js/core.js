@@ -4,6 +4,14 @@ const C = { crit: "var(--crit)", critZone: "var(--crit-zone)", critInk: "var(--c
 const LEVEL_COLOR = { ok: C.good, watch: C.watch, alert: C.crit };
 const WATCH_RATIO = 0.9;
 const levelOf = (p, thr) => (p >= thr ? "alert" : p >= thr * WATCH_RATIO ? "watch" : "ok");
+// ระดับความเร่งด่วน: P1 มาจากโมเดล, P2 เป็นกฎเสริมนอกโมเดลเมื่อเครื่องมือสึกถึงขีดจำกัด
+const PRIORITY = {
+  1: { code: "P1", cls: "alert", action: "ตรวจทันที" },
+  2: { code: "P2", cls: "watch", action: "วางแผนเปลี่ยนเครื่องมือ" },
+  3: { code: "P3", cls: "ok", action: "เดินเครื่องต่อ" },
+};
+const priorityOf = (p, wear, thr) => (p >= thr ? 1 : wear >= S.info.wear_rule.limit ? 2 : 3);
+const LIMIT_NAME = { heat: "ระบายความร้อนไม่ทัน", power: "กำลังเครื่องผิดปกติ", strain: "แรงกระทำเกินพิกัด", wear: "เครื่องมือสึกมาก" };
 const ICON = {
   alert: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2 1 18h18L10 2Zm-.9 6h1.8v5H9.1V8Zm0 6.5h1.8v1.8H9.1v-1.8Z"/></svg>',
   ok: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm-1.2 12.1L5 9.8l1.3-1.3 2.5 2.5 4.9-4.9L15 7.4l-6.2 6.2Z"/></svg>',
@@ -17,7 +25,7 @@ const FIELD_META = {
   tool_wear: { name: "การสึกของเครื่องมือ", short: "การสึก", unit: "นาที", step: 1, dec: 0 },
 };
 const WHATIF_ORDER = ["tool_wear", "torque", "rpm", "process_temp", "air_temp"];
-const S = { info: null, request: 0, whatifRequest: 0, type: "L", preset: null, timer: null, gaugeP: 0, whatVar: "tool_wear", lastCause: null, rows: [], hasLabel: false, thr: 0.5, curve: null };
+const S = { info: null, request: 0, whatifRequest: 0, type: "L", preset: null, machine: null, explainRequest: 0, timer: null, gaugeP: 0, whatVar: "tool_wear", lastCause: null, rows: [], hasLabel: false, thr: 0.5, level: 0, curve: null };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
