@@ -20,7 +20,7 @@ import torch
 
 from experiments.run_experiments import SEEDS, _init_worker, _run, summarise
 from src.train import Config
-from train_final import FINAL, kfold_check
+from train_final import MLP11, kfold_check
 
 ROOT = Path(__file__).resolve().parents[1]
 N_SAMPLES, SAMPLING_SEED, WORKERS = 60, 42, 20
@@ -42,7 +42,7 @@ def sample_configs(n: int = N_SAMPLES, seed: int = SAMPLING_SEED) -> list[Config
     for i in range(n):
         picked = {k: v[rng.integers(len(v))] for k, v in SPACE.items() if k != "lr"}
         lr = float(np.exp(rng.uniform(*np.log(SPACE["lr"]))))
-        configs.append(replace(FINAL, **picked, lr=float(f"{lr:.2g}"), label=f"R{i + 1:02d}"))
+        configs.append(replace(MLP11, **picked, lr=float(f"{lr:.2g}"), label=f"R{i + 1:02d}"))
     return configs
 
 
@@ -62,13 +62,13 @@ def run_configs(configs: list[Config]) -> list[dict]:
 
 def main():
     t0 = time.time()
-    final, *samples = run_configs([replace(FINAL, label="Final"), *sample_configs()])
+    final, *samples = run_configs([replace(MLP11, label="Final"), *sample_configs()])
     samples.sort(key=lambda r: -r["pr_auc"]["mean"])
     print(f"{(N_SAMPLES + 1) * len(SEEDS)} runs in {time.time() - t0:.0f}s")
 
     torch.set_num_threads(4)  # same as train_final.py, so the final model's 5-Fold result matches results/final.json
     best = samples[0]["config"]
-    kfold = {"final": kfold_check(FINAL), "best_sample": kfold_check(Config(**{**best, "hidden": tuple(best["hidden"])}))}
+    kfold = {"final": kfold_check(MLP11), "best_sample": kfold_check(Config(**{**best, "hidden": tuple(best["hidden"])}))}
 
     out = {"n_samples": N_SAMPLES, "sampling_seed": SAMPLING_SEED, "seeds": SEEDS, "space": SPACE, "final": final,
            "samples_above_final": sum(r["pr_auc"]["mean"] > final["pr_auc"]["mean"] for r in samples),

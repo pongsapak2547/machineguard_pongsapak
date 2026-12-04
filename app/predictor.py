@@ -46,8 +46,18 @@ MODEL.eval()
 N_PARAMS = count_params(MODEL)
 SCALER = joblib.load(MODEL_DIR / "scaler.joblib")
 
+
+def model_inputs(df: pd.DataFrame) -> pd.DataFrame:
+    """The inputs of the deployed model, before scaling."""
+    return build_features(df, CFG["engineered"], CFG["rules"])
+
+
+def scaled_inputs(df: pd.DataFrame) -> np.ndarray:
+    return SCALER.transform(model_inputs(df).values).astype(np.float32)
+
+
 _probe = pd.DataFrame([{"Type": "L", **{c: 0.0 for c in SENSOR_COLS}}])
-if list(build_features(_probe, CFG["engineered"]).columns) != META["features"]:
+if list(model_inputs(_probe).columns) != META["features"]:
     raise RuntimeError("feature order in model_meta.json does not match src.data.build_features")
 
 TRAIN, VAL, TEST = split_raw()
@@ -64,8 +74,7 @@ WEAR_RULE = {"limit": WEAR_MAX, "machines": int(_worn.sum()), "wear_failures": i
 
 def predict_frame(df: pd.DataFrame) -> np.ndarray:
     """Failure probability of every row of a raw-format frame."""
-    x = SCALER.transform(build_features(df, CFG["engineered"]).values).astype(np.float32)
-    return MODEL.predict_proba(torch.from_numpy(x)).numpy()
+    return MODEL.predict_proba(torch.from_numpy(scaled_inputs(df))).numpy()
 
 
 def frame_to_rows(df: pd.DataFrame) -> list[dict]:

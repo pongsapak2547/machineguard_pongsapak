@@ -25,7 +25,7 @@ from experiments.repeated_cv import alert_cost
 from experiments.run_experiments import _init_worker
 from src.data import Splits, make_splits
 from src.train import Config, train_model
-from train_final import FINAL
+from train_final import MLP11
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Memory(ROOT / ".cache", verbose=0)
@@ -48,7 +48,7 @@ def sample_configs() -> list[Config]:
     for i in range(N_SAMPLES):
         picked = {k: v[rng.integers(len(v))] for k, v in SPACE.items()}
         lr = float(f"{np.exp(rng.uniform(*np.log(LR_RANGE))):.2g}")
-        configs.append(replace(FINAL, **picked, lr=lr, label=f"W{i + 1:03d}"))
+        configs.append(replace(MLP11, **picked, lr=lr, label=f"W{i + 1:03d}"))
     return configs
 
 
@@ -79,7 +79,7 @@ def mean_of(passes: list[dict]) -> dict:
 
 def main():
     t0 = time.time()
-    configs = [replace(FINAL, label="Final"), *sample_configs()]
+    configs = [replace(MLP11, label="Final"), *sample_configs()]
     with ProcessPoolExecutor(max_workers=WORKERS, initializer=_init_worker) as ex:
         jobs = [(replace(c, seed=s), s, f) for c in configs for s in STAGE1_PASSES for f in range(FOLDS)]
         done = list(ex.map(cached_fold, jobs))

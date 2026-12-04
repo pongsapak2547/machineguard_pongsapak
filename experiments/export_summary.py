@@ -43,7 +43,6 @@ def main():
                        "best": best["label"], "best_pr_auc": pr(best)})
 
     test = fin["test"]
-    keys = list(test.keys())
     summary = {
         "baseline_pr_auc": pr(baseline),
         "baseline_best_epoch": round(baseline["summary"]["best_epoch"]["mean"], 1),
@@ -52,15 +51,15 @@ def main():
             {"label": "Baseline (ตั้งค่าตาม Week 12, เทรนใหม่)", "pr_auc": pr(baseline)},
             {"label": "+ Feature engineering", "pr_auc": pr(with_fe)},
             {"label": "+ 64-32, Adam 3e-3, batch 32, Early Stopping", "pr_auc": pr(best2)},
+            {"label": "+ 4 features จากกลไกการเสีย, 128-128, Dropout, L2",
+             "pr_auc": round(fin["test_5seeds"]["final"]["val_pr_auc"]["mean"], 6)},
         ],
         "tuning": tuning,
         "combined": [{"label": it["label"], "pr_auc": pr(it)} for it in p2["combined"]],
         "test": {
-            "never": test[keys[0]],
-            "baseline": test[keys[1]],
-            "final_default": test[keys[2]],
-            "final": test[keys[3]],
+            k: test[k] for k in ("never", "baseline", "mlp11", "final_default", "final")
         },
+        "test_5seeds": {k: {m: v for m, v in d.items() if m != "runs"} for k, d in fin["test_5seeds"].items()},
         "kfold": fin.get("kfold5"),
         "ensemble": json.loads((RES / "ensemble.json").read_text(encoding="utf-8")),
     }

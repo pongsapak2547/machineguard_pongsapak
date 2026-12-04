@@ -120,14 +120,14 @@ save(fig, "fig4_arch_features.png")
 # 5. phase 2 combined --------------------------------------------------------------------
 items = p2["combined"]
 fig, ax = plt.subplots(figsize=(8, 4.2))
-hbar(ax, items, title="Combining the winners (all with engineered features)",
+hbar(ax, items, title="Combining the winners (11 inputs)",
      labels=[it["label"] for it in items], xlim=(0.6, 0.86))
 save(fig, "fig5_combined.png")
 
 # 6. overfitting: train vs val loss -------------------------------------------------------
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.4), sharey=True)
 for ax, key, title in [(axes[0], "baseline", "Baseline 32-16, Adam 1e-3 (no early stopping)"),
-                       (axes[1], "final", "Final 64-32, Adam 3e-3, bs32 + Early Stopping")]:
+                       (axes[1], "final", "Final 128-128 (T027), 15 inputs + Early Stopping")]:
     h = fin["history"][key]
     ep = list(range(1, len(h["train_loss"]) + 1))
     ax.plot(ep, h["train_loss"], color=BLUE, label="Train loss")
@@ -142,14 +142,15 @@ axes[0].set_ylabel("BCE loss"); axes[0].legend(loc="center right")
 fig.tight_layout()
 save(fig, "fig6_train_val_loss.png")
 
-# 7. threshold selection on validation ---------------------------------------------------
-sw = fin["val_sweep"]
-t = [r["t"] for r in sw]
-t_star = fin["threshold"]["cost_optimal"]
+# 7. threshold selection on out-of-fold predictions ----------------------------------------
+oof = json.loads((RES / "threshold_oof.json").read_text())
+sw = oof["sweep"]
+t = [r["threshold"] for r in sw]
+t_star = oof["by_cost_ratio"]["10"]["threshold"]
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.4))
 axes[0].plot(t, [r["cost"] for r in sw], color=BLUE)
-c_star = next(r["cost"] for r in sw if r["t"] == t_star)
-c_05 = next(r["cost"] for r in sw if r["t"] == 0.5)
+c_star = next(r["cost"] for r in sw if r["threshold"] == t_star)
+c_05 = next(r["cost"] for r in sw if r["threshold"] == 0.5)
 axes[0].scatter([t_star, 0.5], [c_star, c_05], s=45, color=[ORANGE, INK2], zorder=5,
                 edgecolor=SURFACE, linewidth=2)
 axes[0].set_ylim(min(c_star, c_05) * 0.4, None)
@@ -157,39 +158,41 @@ axes[0].annotate(f"chosen t = {t_star}\ncost {c_star:.0f}", (t_star, c_star), xy
                  textcoords="offset points", fontsize=9, color=INK)
 axes[0].annotate(f"default 0.5\ncost {c_05:.0f}", (0.5, c_05), xytext=(10, -26),
                  textcoords="offset points", fontsize=9, color=INK2)
-axes[0].set_title("Business cost on validation (miss = 10, false alarm = 1)")
+axes[0].set_title("Cost per 5-Fold pass (miss = 10, false = 1)")
 axes[0].set_xlabel("Alert threshold"); axes[0].set_ylabel("Total cost (units)")
 axes[1].plot(t, [r["recall"] for r in sw], color=BLUE, label="Recall")
 axes[1].plot(t, [r["precision"] for r in sw], color=ORANGE, label="Precision")
 axes[1].plot(t, [r["f1"] for r in sw], color=AQUA, label="F1")
 axes[1].axvline(t_star, color=INK2, linewidth=1, linestyle="--")
-axes[1].set_title("Recall / Precision / F1 vs threshold (validation)")
+axes[1].set_title("Recall / Precision / F1 vs threshold (out-of-fold)")
 axes[1].set_xlabel("Alert threshold"); axes[1].set_ylim(0, 1.02); axes[1].legend(loc="lower left")
 fig.tight_layout()
 save(fig, "fig7_threshold.png")
 
 # 8. test-set business cost ---------------------------------------------------------------
 test = fin["test"]
-keys = list(test.keys())
-labels = ["Never alarm", "Baseline\n(t = 0.5)", "Final model\n(t = 0.5)", f"Final model\n(t = {t_star})"]
+keys = ["never", "baseline", "mlp11", "final_default", "final"]
+labels = ["Never alarm", "Baseline\n(t = 0.5)", f"First MLP\n(t = {test['mlp11']['threshold']})", "Final model\n(t = 0.5)",
+          f"Final model\n(t = {t_star})"]
 costs = [test[k]["cost"] for k in keys]
 fig, ax = plt.subplots(figsize=(7.5, 3.4))
-colors = [MUTED, MUTED, MUTED, BLUE]
-ax.bar(range(4), costs, color=colors, width=0.6)
+colors = [MUTED] * 4 + [BLUE]
+ax.bar(range(5), costs, color=colors, width=0.6)
 for i, k in enumerate(keys):
     m = test[k]
     ax.text(i, costs[i] + 8, f"{costs[i]:.0f}", ha="center", fontsize=11, fontweight="bold", color=INK)
     ax.text(i, costs[i] / 2, f"miss {m['fn']}\nfalse {m['fp']}", ha="center", va="center",
             fontsize=8.5, color="white" if colors[i] == BLUE else INK)
-ax.set_xticks(range(4), labels)
+ax.set_xticks(range(5), labels)
 ax.grid(axis="x", visible=False)
 ax.set_ylabel("Total cost (units)")
-ax.set_title("Test set (1,500 runs, 51 failures): total cost = 10 x missed + 1 x false alarm")
+ax.set_ylim(0, max(costs) * 1.12)
+ax.set_title("Test set cost: 10 x missed + 1 x false alarm (51 failures)")
 save(fig, "fig8_test_cost.png")
 
 # 9. PR curve on test ----------------------------------------------------------------------
 fig, ax = plt.subplots(figsize=(5.2, 3.8))
-for key, c, n in [("baseline", MUTED, "Baseline"), ("final", BLUE, "Final")]:
+for key, c, n in [("baseline", MUTED, "Baseline"), ("mlp11", AQUA, "First MLP"), ("final", BLUE, "Final")]:
     d = fin["pr_curve"][key]
     ax.plot(d["recall"], d["precision"], color=c, label=f"{n} (AP {d['ap']:.3f})")
 ax.axhline(51 / 1500, color=INK2, linewidth=1, linestyle=":", label="No-skill (0.034)")
@@ -237,7 +240,23 @@ fig, ax = plt.subplots(figsize=(7, 3.4))
 means = [r["pr_auc"]["mean"] for r in rs["samples"]]
 ax.errorbar(range(1, len(means) + 1), means, yerr=[r["pr_auc"]["std"] for r in rs["samples"]], fmt="o", color=MUTED,
             ecolor=GRID, markersize=5, label=f"{len(means)} random configs")
-ax.axhline(rs["final"]["pr_auc"]["mean"], color=BLUE, label=f"Final model ({rs['final']['pr_auc']['mean']:.3f})")
+ax.axhline(rs["final"]["pr_auc"]["mean"], color=BLUE, label=f"MLP 64-32 ({rs['final']['pr_auc']['mean']:.3f})")
 ax.set(title="Random Search (validation, 5 seeds)", xlabel="Config, best to worst", ylabel="PR-AUC (mean ± std)")
 ax.legend(loc="lower left")
 save(fig, "fig12_random_search.png")
+
+# ---------------------------------------------------------------- fig 13: from 11 to 15 inputs
+steps = json.loads((ROOT / "models" / "analysis.json").read_text(encoding="utf-8"))["features"]["steps"]
+names = ["MLP 64-32\n11 inputs", "+ strain_ratio\n(12 inputs)", "+ all 4 rule inputs\n(15 inputs)", "Re-tuned 128-128\n(final, T027)"]
+fig, ax = plt.subplots(figsize=(7.5, 3.4))
+missed, false = [r["fn"] * 10 for r in steps], [r["fp"] for r in steps]
+ax.bar(range(len(steps)), missed, color=BLUE, width=0.6, label="10 x missed")
+ax.bar(range(len(steps)), false, bottom=missed, color=ORANGE, width=0.6, label="1 x false alarm", edgecolor=SURFACE, linewidth=2)
+for i, r in enumerate(steps):
+    ax.text(i, r["cost"] + 10, f"{r['cost']:.0f}", ha="center", fontsize=11, fontweight="bold", color=INK)
+ax.set_xticks(range(len(steps)), names)
+ax.set_ylim(0, steps[0]["cost"] * 1.3)
+ax.grid(axis="x", visible=False)
+ax.set(ylabel="Cost per pass (8,500 machines)", title="Cross-validation cost: 10 repeats of 5-Fold, single model")
+ax.legend(loc="upper right", ncol=2)
+save(fig, "fig13_rule_features.png")

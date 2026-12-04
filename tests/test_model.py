@@ -2,10 +2,12 @@
 import unittest
 
 import numpy as np
+import torch
 
 from app import predictor as pm
-from src.data import LEAKAGE_COLS, TARGET, build_features, split_raw
-from src.rules import check, measure
+from src.data import LEAKAGE_COLS, RULE_COLS, TARGET, build_features, split_raw
+from src.rules import RISK, check, measure
+from src.shapley import ExactShapley
 from src.train import metrics_at
 
 
@@ -27,6 +29,26 @@ class DataTest(unittest.TestCase):
         self.assertAlmostEqual(out["Temp diff [K]"], r["Process temperature [K]"] - r["Air temperature [K]"])
         self.assertAlmostEqual(out["Power [W]"], r["Torque [Nm]"] * r["Rotational speed [rpm]"] * 2 * np.pi / 60)
         self.assertAlmostEqual(out["Strain [min*Nm]"], r["Tool wear [min]"] * r["Torque [Nm]"])
+
+    def test_rule_features_match_the_rule_check_of_the_web_app(self):
+        rows = pm.TEST.head(300)
+        inputs = build_features(rows, engineered=True, rules=True)
+        self.assertEqual(list(inputs.columns)[-4:], RULE_COLS)
+        for (_, r), (_, x) in zip(rows.iterrows(), inputs.iterrows()):
+            status = {k: v == RISK for k, v in check(measure(r)).items()}
+            self.assertEqual([x["heat_risk"] == 1, x["power_out"] == 1, x["strain_ratio"] > 1, x["wear_200"] == 1],
+                             [status[k] for k in ("heat", "power", "strain", "wear")])
+
+
+class ShapleyTest(unittest.TestCase):
+    def test_linear_model_has_the_known_answer(self):
+        rng = np.random.default_rng(0)
+        weights, background = np.array([2.0, -1.0, 0.5, 3.0], np.float32), rng.normal(size=(20, 4)).astype(np.float32)
+        x = rng.normal(size=4).astype(np.float32)
+        res = ExactShapley(lambda t: t @ torch.from_numpy(weights), background, {"a": [0], "b": [1], "cd": [2, 3]})(x)
+        each = weights * (x - background.mean(axis=0))
+        np.testing.assert_allclose(res["shap"], [each[0], each[1], each[2] + each[3]], atol=1e-5)
+        self.assertAlmostEqual(res["base"] + res["shap"].sum(), res["log_odds"], places=5)
 
 
 class ModelTest(unittest.TestCase):

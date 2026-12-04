@@ -1,5 +1,4 @@
-# Only for experiments/explain_model.py and experiments/export_onnx.py; the web app does not need these.
+# Only for experiments/export_onnx.py; the web app does not need these.
 -r requirements.txt
-shap==0.51.0
 onnx==1.23.2
 onnxruntime==1.32.0

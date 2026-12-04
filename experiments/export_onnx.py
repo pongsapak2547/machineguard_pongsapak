@@ -3,7 +3,7 @@
     pip install -r requirements-analysis.txt
     python -m experiments.export_onnx
 
-The ONNX model takes the same 11 scaled features as model.pt and returns the failure probability.
+The ONNX model takes the same 15 scaled inputs as model.pt and returns the failure probability.
 Writes models/model.onnx, models/model_int8.onnx and results/onnx.json. The web app keeps using model.pt.
 """
 from __future__ import annotations
@@ -18,8 +18,7 @@ import torch
 from onnxruntime.quantization import QuantType, quantize_dynamic
 from torch import nn
 
-from experiments.extra_analysis import load_deployed
-from src.data import make_splits
+from experiments.extra_analysis import deployed_splits, load_deployed
 from src.train import metrics_at
 from train_final import cost
 
@@ -59,7 +58,7 @@ def onnx_predictor(path: Path):
 def main():
     torch.set_num_threads(1)
     model, meta = load_deployed()
-    s = make_splits(engineered=True)
+    s = deployed_splits(meta)
     plain, int8 = MODELS / "model.onnx", MODELS / "model_int8.onnx"
     torch.onnx.export(Probability(model.net).eval(), (torch.from_numpy(s.X_test[:2]),), str(plain),
                       input_names=["features"], output_names=["probability"],

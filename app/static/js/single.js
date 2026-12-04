@@ -170,6 +170,7 @@ const FACTOR = {
   "Air temperature [K]": ["อุณหภูมิอากาศ", "K", 1], "Process temperature [K]": ["อุณหภูมิกระบวนการ", "K", 1],
   "Rotational speed [rpm]": ["รอบหมุน", "rpm", 0], "Torque [Nm]": ["แรงบิด", "Nm", 1], "Tool wear [min]": ["การสึกของเครื่องมือ", "นาที", 0],
   "Temp diff [K]": ["ผลต่างอุณหภูมิ", "K", 1], "Power [W]": ["กำลังเครื่อง", "W", 0], "Strain [min*Nm]": ["แรงกระทำต่อเครื่องมือ", "min·Nm", 0],
+  strain_ratio: ["แรงกระทำเทียบเพดานเกรด", "เท่า", 2], power_out: ["กำลังนอกช่วงปลอดภัย"], heat_risk: ["เข้าเงื่อนไขร้อนสะสม"], wear_200: ["สึกตั้งแต่ 200 นาที"],
 };
 const factorName = (f) => (f.feature === "Type" ? "เกรดสินค้า" : FACTOR[f.feature][0]);
 
@@ -186,7 +187,7 @@ function renderExplain(d) {
   $("shap-text").innerHTML = [up && say(up, "ดันความเสี่ยงขึ้น"), down && say(down, "ช่วยลดความเสี่ยง")].filter(Boolean).join(" · ");
   $("shap").innerHTML = d.factors.map((f) => {
     const [, unit, dec] = FACTOR[f.feature] || [], w = Math.abs(f.shap) / top * 50, rise = f.shap > 0;
-    const value = f.feature === "Type" ? esc(f.value) : `${fmt(f.value, dec)} ${unit}`;
+    const value = f.feature === "Type" ? esc(f.value) : unit ? `${fmt(f.value, dec)} ${unit}` : f.value ? "ใช่" : "ไม่ใช่";
     return `<li><span class="name">${factorName(f)}<small>${value}</small></span>
       <span class="bar"><i class="${rise ? "up" : "down"}" style="width:${w}%;${rise ? "left" : "right"}:50%"></i></span>
       <span class="val">${rise ? "+" : "−"}${fmt(Math.abs(f.shap), 2)}</span></li>`;

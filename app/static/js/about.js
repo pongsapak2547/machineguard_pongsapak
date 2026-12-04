@@ -3,7 +3,7 @@
 function renderAbout() {
   const c = S.info.config, info = S.info, sum = info.summary;
   const nIn = info.features.length;
-  const layers = [`<div class="layer in"><b>Input · ${nIn}</b><span>เซนเซอร์ 5 + Type 3${c.engineered ? " + Engineered 3" : ""}</span></div>`];
+  const layers = [`<div class="layer in"><b>Input · ${nIn}</b><span>เซนเซอร์ 5 + Type 3${c.engineered ? " + Engineered 3" : ""}${c.rules ? " + กลไกการเสีย 4" : ""}</span></div>`];
   c.hidden.forEach((h) => layers.push(`<div class="layer hid"><b>Dense ${h}</b><span>ReLU${c.batch_norm ? " · BatchNorm" : ""}${c.dropout ? ` · Dropout ${c.dropout}` : ""}</span></div>`));
   layers.push(`<div class="layer out"><b>Dense 1</b><span>Sigmoid → P(เสีย)</span></div>`);
   layers.push(`<div class="layer dec"><b>≥ ${Math.round(info.threshold * 100)}%</b><span>แจ้งเตือน ส่งช่างตรวจ</span></div>`);
@@ -20,7 +20,7 @@ function renderAbout() {
     ["Batch size", c.batch_size], ["Epochs สูงสุด", c.epochs],
     ["Early Stopping", c.early_stopping ? `patience ${c.early_stopping}` : "ไม่ใช้"], ["Loss", "Binary Cross-Entropy"],
     ["Regularization", [c.dropout ? `Dropout ${c.dropout}` : "", c.weight_decay ? `L2 ${c.weight_decay}` : "", c.batch_norm ? "BatchNorm" : ""].filter(Boolean).join(", ") || "ไม่ใช้ Dropout / L2"],
-    ["Threshold", `${info.threshold} (จาก validation)`],
+    ["Threshold", `${info.threshold} (จาก out-of-fold ของ train + validation)`],
   ];
   $("hp").innerHTML = hp.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
 
@@ -31,7 +31,7 @@ function renderAbout() {
     $("tuning").innerHTML = sum.tuning.map((t) => `<tr class="${t.best_pr_auc > sum.baseline_pr_auc + 0.02 ? "best" : ""}"><td>${esc(t.topic)}</td><td style="color:var(--ink-2)">${t.tried.map(esc).join(" · ")}</td><td>${esc(t.best)}</td><td class="r">${t.best_pr_auc.toFixed(3)} <span style="color:${t.best_pr_auc >= sum.baseline_pr_auc ? C.goodInk : C.critInk};font-weight:600">${t.best_pr_auc >= sum.baseline_pr_auc ? "+" : ""}${(t.best_pr_auc - sum.baseline_pr_auc).toFixed(3)}</span></td></tr>`).join("");
   }
   const t = info.test_metrics, cost = info.cost;
-  const rows = sum?.test ? [["ไม่ใช้ระบบ (ไม่แจ้งเตือนเลย)", sum.test.never], ["Baseline (ตั้งค่าตาม Week 12, เทรนใหม่)", sum.test.baseline], ["Final model", sum.test.final_default], ["Final model (เกณฑ์จากต้นทุน)", sum.test.final]] : [["Final model", t]];
+  const rows = sum?.test ? [["ไม่ใช้ระบบ (ไม่แจ้งเตือนเลย)", sum.test.never], ["Baseline (ตั้งค่าตาม Week 12, เทรนใหม่)", sum.test.baseline], ["MLP ตัวแรก (64-32, 11 features)", sum.test.mlp11], ["โมเดลสุดท้าย (เกณฑ์ 0.5)", sum.test.final_default], ["โมเดลสุดท้าย (เกณฑ์จากต้นทุน)", sum.test.final]] : [["Final model", t]];
   const pos = t.tp + t.fn;
   $("test-hint").textContent = `${fmt(info.data.test)} เครื่อง เสียจริง ${pos} เครื่อง · ต้นทุน = ${cost.missed_failure} × พลาด + ${cost.false_alarm} × แจ้งผิด`;
   $("test-table").innerHTML = rows.map(([name, m], i) => {
@@ -47,11 +47,22 @@ function renderEnsemble() {
   const cv = E.cross_validation, t = E.test, d = (v) => fmt(v, Number.isInteger(v) ? 0 : 1);
   const many = `${E.members} ตัวเฉลี่ยกัน`;
   const row = (where, name, m, cls = "") => `<tr class="${cls}"><td>${where}</td><td>${name}</td><td class="r">${m.pr_auc.toFixed(3)}</td><td class="r">${d(m.fn)}</td><td class="r">${d(m.fp)}</td><td class="r">${d(m.cost)}</td></tr>`;
-  $("ens-hint").textContent = `ตั้งค่าเหมือนโมเดลสุดท้ายทุกอย่าง ต่างกันที่ seed · เฉลี่ยความน่าจะเป็นก่อนตัดสินด้วยเกณฑ์เดียว`;
+  $("ens-hint").textContent = `ทดลองกับ MLP ตัวแรก (64-32, 11 features) ตั้งค่าเหมือนกันทุกอย่าง ต่างกันที่ seed · เฉลี่ยความน่าจะเป็นก่อนตัดสินด้วยเกณฑ์เดียว`;
   const cvName = `5-Fold ซ้ำ ${cv.passes} รอบ (${fmt(cv.machines)} เครื่อง)`, testName = `ชุดทดสอบ (${fmt(S.info.data.test)} เครื่อง)`;
   $("ens-table").innerHTML = row(cvName, "ตัวเดียว", cv.single) + row(cvName, many, cv.ensemble)
-    + row(testName, "ตัวเดียว (โมเดลที่ใช้จริง)", t.single, "best") + row(testName, many, t.ensemble);
-  $("ens-summary").innerHTML = `การตรวจสอบไขว้ได้ต้นทุนลดลงจาก ${d(cv.single.cost)} เหลือ ${d(cv.ensemble.cost)} แต่บนชุดทดสอบต้นทุนเป็น ${d(t.ensemble.cost)} เทียบกับ ${d(t.single.cost)} ของตัวเดียว เพราะแจ้งเตือนผิด ${t.ensemble.fp} ครั้งเทียบกับ ${t.single.fp} ครั้ง แม้จับเครื่องเสียได้ ${t.ensemble.tp} เทียบกับ ${t.single.tp} เครื่อง <b>กลุ่มจึงใช้ MLP ตัวเดียวต่อ</b> · การตัดสินใจนี้ทำหลังเห็นผลชุดทดสอบของทั้งสองแบบ และชุดทดสอบมีเครื่องเสียเพียง ${t.single.tp + t.single.fn} เครื่อง จึงยังสรุปไม่ได้ว่าแบบไหนดีกว่าในระยะยาว`;
+    + row(testName, "ตัวเดียว", t.single) + row(testName, many, t.ensemble);
+  $("ens-summary").innerHTML = `การตรวจสอบไขว้ได้ต้นทุนลดลงจาก ${d(cv.single.cost)} เหลือ ${d(cv.ensemble.cost)} แต่บนชุดทดสอบต้นทุนเป็น ${d(t.ensemble.cost)} เทียบกับ ${d(t.single.cost)} ของตัวเดียว เพราะแจ้งเตือนผิด ${t.ensemble.fp} ครั้งเทียบกับ ${t.single.fp} ครั้ง แม้จับเครื่องเสียได้ ${t.ensemble.tp} เทียบกับ ${t.single.tp} เครื่อง <b>กลุ่มจึงใช้ MLP ตัวเดียวต่อ แล้วหันไปเพิ่ม feature แทน</b> · การตัดสินใจนี้ทำหลังเห็นผลชุดทดสอบของทั้งสองแบบ และชุดทดสอบมีเครื่องเสียเพียง ${t.single.tp + t.single.fn} เครื่อง จึงยังสรุปไม่ได้ว่าแบบไหนดีกว่าในระยะยาว`;
+}
+
+function renderFeatures() {
+  const F = S.info.analysis && S.info.analysis.features;
+  if (!F) return;
+  $("feat-card").hidden = false;
+  const f1 = (v) => fmt(v, 1), n = F.steps.length;
+  $("feat-hint").textContent = `Stratified 5-Fold ซ้ำ ${F.passes} รอบ บน train + validation ${fmt(F.machines)} เครื่อง (เสียจริง ${F.failures}) · ค่าเฉลี่ยต่อรอบของโมเดลเดี่ยว 5 seeds · ไม่ใช้ชุดทดสอบ`;
+  $("feat-table").innerHTML = F.steps.map((r, i) => `<tr class="${i === n - 1 ? "best" : ""}"><td>${esc(r.label)}</td><td class="r">${r.pr_auc.toFixed(3)}</td><td class="r">${f1(r.fn)}</td><td class="r">${f1(r.fp)}</td><td class="r">${f1(r.cost)}</td></tr>`).join("");
+  const c = F.confirm;
+  $("feat-summary").innerHTML = `<b>strain_ratio</b> = Strain ÷ เพดานของเกรด · <b>power_out</b> = กำลังนอกช่วง 3,500–9,000 W · <b>heat_risk</b> = อุณหภูมิต่างกันไม่ถึง 8.6 K และรอบหมุนต่ำกว่า 1,380 rpm · <b>wear_200</b> = สึกตั้งแต่ 200 นาที · ค่าทั้งหมดคำนวณจากเซนเซอร์และขีดจำกัดในเอกสารของชุดข้อมูล ซึ่งเป็นกฎที่ใช้สร้างข้อมูลจำลองนี้ คะแนนที่เพิ่มจึงมาจากความรู้เรื่องกลไกการเสีย ไม่ใช่เพราะโมเดลเรียนจากเซนเซอร์ได้เก่งขึ้นเอง · จากนั้นสุ่มจูนใหม่ ${F.tuned_settings} การตั้งค่า แล้วยืนยันตัวที่เลือกด้วยการแบ่งข้อมูลและ seed ชุดใหม่อีก ${F.passes} รอบ: ต้นทุนลดจาก ${f1(c.before.cost)} เหลือ ${f1(c.after.cost)} และต่ำกว่า ${c.wins} ใน ${F.passes} รอบ`;
 }
 
 function mlpParams(nIn, hidden, bn) {
@@ -64,7 +75,7 @@ function renderAnalysis() {
   const A = S.info.analysis, sum = S.info.summary;
   if (!A) return;
   const f3 = (v) => v.toFixed(3);
-  const nIn = S.info.features.length;
+  const nIn = 11; // the combinations were trained before the 4 rule inputs were added
 
   const rows = A.combos, by = Object.fromEntries(rows.map((r) => [r.key, r]));
   const best = rows.reduce((a, b) => (b.pr_auc_mean > a.pr_auc_mean ? b : a));
@@ -86,7 +97,7 @@ function renderAnalysis() {
     }
     $("combo-summary").innerHTML = t;
   } else {
-    $("combo-summary").innerHTML = `<b>หมายเหตุ:</b> ${esc(best.label)} ได้ PR-AUC สูงกว่า (b) ในการรันครั้งนี้ โมเดลที่ใช้งานยังเป็น (b) จนกว่ากลุ่มจะตัดสินใจ`;
+    $("combo-summary").innerHTML = `<b>หมายเหตุ:</b> ${esc(best.label)} ได้ PR-AUC สูงกว่า (b) ในการรันครั้งนี้ กลุ่มยังใช้ (b) เป็นจุดเริ่มของขั้นถัดไป`;
   }
 
   $("lc-card").hidden = false;
@@ -118,18 +129,18 @@ function renderAnalysis() {
   const twf = bf.rows.find((r) => r.type === "TWF");
   if (twf && twf.cases) $("limit-twf-num").textContent = ` (ชุดทดสอบจับได้ ${twf.caught}/${twf.cases} เคส)`;
 
-  const bl = A.baselines.rows, mlp = bl.find((r) => r.model.startsWith("MLP")), rf = bl.find((r) => r.model === "Random Forest"), lr = bl.find((r) => r.model === "Logistic Regression");
+  const bl = A.baselines.rows, of = Object.fromEntries(bl.map((r) => [r.key, r]));
+  const { lr, rf, rules, final: mlp } = of;
   $("base-card").hidden = false;
-  $("base-hint").textContent = `${A.baselines.features.length} features และ train/validation/test ชุดเดียวกัน · threshold ของทุกโมเดลเลือกจาก validation ด้วยต้นทุน ${A.cost.missed_failure}:${A.cost.false_alarm} · scikit-learn ใช้ random_state 42`;
-  $("base-table").innerHTML = bl.map((r) => `<tr class="${r === mlp ? "final" : ""}"><td>${esc(r.model)} <span class="hint">${esc(r.note)}</span></td><td class="r">${r.threshold.toFixed(2)}</td><td class="r">${f3(r.pr_auc)}</td><td class="r">${r.tp}/${r.tp + r.fn}</td><td class="r">${f3(r.recall)}</td><td class="r">${f3(r.precision)}</td><td class="r">${r.fp}</td><td class="r">${fmt(r.cost)}</td></tr>`).join("");
-  const parts = [];
-  if (lr) parts.push(`Logistic Regression ได้ PR-AUC ${f3(lr.pr_auc)} ต่ำกว่าอีกสองโมเดลมาก แสดงว่าเส้นแบ่งแบบเชิงเส้นไม่พอสำหรับข้อมูลนี้`);
-  if (rf && mlp) {
-    const better = rf.pr_auc > mlp.pr_auc, close = Math.abs(rf.cost - mlp.cost) <= 0.1 * Math.max(rf.cost, mlp.cost);
-    if (better || close) parts.push(`<b>Random Forest ทำได้${better ? "ดีกว่า" : "ใกล้เคียง"} MLP</b>: PR-AUC ${f3(rf.pr_auc)} เทียบกับ ${f3(mlp.pr_auc)} ส่วนต้นทุนรวมที่เกณฑ์ที่เลือก ${fmt(rf.cost)} เทียบกับ ${fmt(mlp.cost)} โดย RF แจ้งเตือนผิด ${rf.fp} ครั้งแต่พลาดเครื่องเสีย ${rf.fn} เครื่อง ส่วน MLP จับได้ ${mlp.tp} เครื่อง (RF ${rf.tp}) แต่แจ้งเตือนผิด ${mlp.fp} ครั้ง`);
-    else parts.push(`MLP ได้ PR-AUC ${f3(mlp.pr_auc)} และต้นทุน ${fmt(mlp.cost)} ดีกว่า Random Forest (${f3(rf.pr_auc)}, ${fmt(rf.cost)})`);
-    parts.push(`กลุ่มยังเลือก MLP เพราะโจทย์ CS461 กำหนดให้เทรนโมเดล Deep Learning เองเป็นแกนหลักของงาน และที่เกณฑ์จาก validation ต้นทุนรวมของ MLP ไม่แพ้ RF แต่ถ้าเป็นการใช้งานจริงกับข้อมูลตารางแบบนี้ Random Forest เป็นตัวเลือกที่ควรพิจารณา หรือใช้ร่วมกับ MLP`);
-  }
+  $("base-hint").textContent = `ชุดทดสอบเดียวกัน · เกณฑ์ของโมเดลที่ใช้ 15 features เลือกจาก out-of-fold ด้วยต้นทุน ${A.cost.missed_failure}:${A.cost.false_alarm} · ต้นทุน CV คือค่าเฉลี่ยต่อรอบบน ${fmt(A.features.machines)} เครื่อง (train + validation)`;
+  $("base-table").innerHTML = bl.map((r) => `<tr class="${r === mlp ? "final" : ""}"><td>${esc(r.model)} <span class="hint">${esc(r.note)}</span></td><td class="r">${r === rules ? "–" : r.threshold.toFixed(2)}</td><td class="r">${f3(r.pr_auc)}</td><td class="r">${r.tp}/${r.tp + r.fn}</td><td class="r">${f3(r.recall)}</td><td class="r">${f3(r.precision)}</td><td class="r">${r.fp}</td><td class="r">${fmt(r.cost)}</td><td class="r">${fmt(r.cv_cost, 1)}</td></tr>`).join("");
+  const parts = [
+    `<b>บนชุดทดสอบ ต้นทุนของ MLP, Random Forest และกฎ 3 ข้อใกล้เคียงกัน</b> (${fmt(mlp.cost)}, ${fmt(rf.cost)} และ ${fmt(rules.cost)}) MLP จับเครื่องเสียได้ ${mlp.tp} เครื่อง เทียบกับ ${rf.tp} และ ${rules.tp} แต่แจ้งเตือนผิด ${mlp.fp} ครั้ง เทียบกับ ${rf.fp} และ ${rules.fp}`,
+    `ในการตรวจสอบไขว้ Random Forest (${fmt(rf.cv_cost, 1)}) และกฎ (${fmt(rules.cv_cost)}) มีต้นทุนต่ำกว่า MLP (${fmt(mlp.cv_cost, 1)}) จึงไม่ได้สรุปว่า MLP ดีกว่า`,
+    `กฎแม่นมากเพราะ AI4I เป็นข้อมูลจำลองที่สร้างจากกฎชุดนี้ แต่กฎไม่ให้ความน่าจะเป็นสำหรับจัดลำดับเครื่อง และใช้ได้เฉพาะเมื่อรู้ขีดจำกัดของเครื่องครบ`,
+    `Logistic Regression ได้ต้นทุน ${fmt(lr.cost)} แม้ใช้ 15 features เท่ากัน`,
+    `กลุ่มเลือก MLP เพราะโจทย์ CS461 กำหนดให้เทรนโมเดล Deep Learning เองเป็นแกนหลัก ถ้าใช้งานจริงกับข้อมูลตารางแบบนี้ Random Forest เป็นตัวเลือกที่ควรพิจารณา`,
+  ];
   $("base-summary").innerHTML = parts.join(" · ");
 }
 

@@ -36,6 +36,7 @@ class Config:
     early_stopping: int = 0          # patience in epochs (0 = off)
     class_weight: bool = False       # weight failure class by n/(2*n_pos)
     engineered: bool = False         # add physics features
+    rules: bool = False              # add inputs built from the documented failure limits
     seed: int = 42
     label: str = ""
 

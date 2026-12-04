@@ -221,7 +221,7 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
           <div class="step"><b>ลบรหัสแถว</b>UDI, Product ID ไม่มีความหมายทางกายภาพ</div>
           <div class="step"><b>กัน Data leakage</b>ลบ TWF–RNF ที่บอกสาเหตุหลังเครื่องเสียแล้ว</div>
           <div class="step"><b>One-hot Type</b>แปลงเกรด L/M/H เป็นตัวเลข</div>
-          <div class="step"><b>Feature engineering</b>Temp diff, Power, Strain จากหลักฟิสิกส์</div>
+          <div class="step"><b>Feature engineering</b>Temp diff, Power, Strain และ 4 ค่าจากขีดจำกัดของเครื่อง</div>
           <div class="step"><b>แบ่ง 70/15/15</b>Stratified ให้ทุกชุดมีเครื่องเสีย ~3.4%</div>
           <div class="step"><b>StandardScaler</b>Fit กับ train เท่านั้น</div>
         </div>
@@ -247,12 +247,20 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
       </div>
 
       <div class="card" id="combo-card" hidden>
-        <div class="card-title"><div><h2>ทำไมโมเดลสุดท้ายไม่ใช้ค่าที่ดีที่สุดของทุกแถว</h2><div class="hint">Validation PR-AUC เฉลี่ย ± SD จาก 5 seeds · ทุกชุดใช้ feature engineering</div></div></div>
+        <div class="card-title"><div><h2>ทำไม MLP ตัวแรกไม่ใช้ค่าที่ดีที่สุดของทุกแถว</h2><div class="hint">Validation PR-AUC เฉลี่ย ± SD จาก 5 seeds · ทุกชุดใช้ 11 features</div></div></div>
         <p class="prose" id="combo-intro"></p>
         <div class="table-wrap full">
           <table class="tbl-plain"><thead><tr><th>ชุดที่ทดลอง</th><th class="r">PR-AUC (mean ± SD)</th><th class="r">F1 @0.5</th><th class="r">Epoch ที่เทรนจริง</th></tr></thead><tbody id="combo-table"></tbody></table>
         </div>
         <p class="prose" id="combo-summary" style="margin-top:14px"></p>
+      </div>
+
+      <div class="card" id="feat-card" hidden>
+        <div class="card-title"><div><h2>เพิ่ม feature ตามกลไกการเสีย แล้วจูนใหม่</h2><div class="hint" id="feat-hint"></div></div></div>
+        <div class="table-wrap full">
+          <table class="tbl-plain"><thead><tr><th>ขั้น</th><th class="r">PR-AUC</th><th class="r">พลาด</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุน</th></tr></thead><tbody id="feat-table"></tbody></table>
+        </div>
+        <p class="prose" id="feat-summary" style="margin-top:14px"></p>
       </div>
 
       <div class="card" id="test-card">
@@ -293,9 +301,9 @@ try { if (localStorage.getItem("xenu-theme") === "dark") document.documentElemen
       </div>
 
       <div class="card" id="base-card" hidden>
-        <div class="card-title"><div><h2>เทียบกับโมเดลพื้นฐาน (ชุดข้อมูลและ feature เดียวกัน)</h2><div class="hint" id="base-hint"></div></div></div>
+        <div class="card-title"><div><h2>เทียบกับโมเดลพื้นฐานและกฎ</h2><div class="hint" id="base-hint"></div></div></div>
         <div class="table-wrap full">
-          <table class="tbl-plain"><thead><tr><th>โมเดล</th><th class="r">Threshold</th><th class="r">PR-AUC</th><th class="r">จับได้</th><th class="r">Recall</th><th class="r">Precision</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุนรวม</th></tr></thead><tbody id="base-table"></tbody></table>
+          <table class="tbl-plain"><thead><tr><th>โมเดล</th><th class="r">Threshold</th><th class="r">PR-AUC</th><th class="r">จับได้</th><th class="r">Recall</th><th class="r">Precision</th><th class="r">แจ้งเตือนผิด</th><th class="r">ต้นทุนรวม</th><th class="r">ต้นทุน CV</th></tr></thead><tbody id="base-table"></tbody></table>
         </div>
         <p class="prose" id="base-summary" style="margin-top:14px"></p>
       </div>

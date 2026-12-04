@@ -18,7 +18,7 @@ for sub in ("app", "src", "models", "data"):
 ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
 shutil.copytree(ROOT / "app", DEST / "app", ignore=ignore)
 (DEST / "src").mkdir()
-for f in ("__init__.py", "data.py", "model.py", "rules.py"):
+for f in ("__init__.py", "data.py", "model.py", "rules.py", "shapley.py"):
     shutil.copy2(ROOT / "src" / f, DEST / "src" / f)
 (DEST / "models").mkdir()
 for f in ("model.pt", "scaler.joblib", "model_meta.json", "summary.json", "analysis.json"):

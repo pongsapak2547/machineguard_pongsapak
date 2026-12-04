@@ -1,0 +1,1591 @@
+{
+ "features": [
+  "Air temperature [K]",
+  "Process temperature [K]",
+  "Rotational speed [rpm]",
+  "Torque [Nm]",
+  "Tool wear [min]",
+  "Type_H",
+  "Type_L",
+  "Type_M",
+  "Temp diff [K]",
+  "Power [W]",
+  "Strain [min*Nm]",
+  "strain_ratio",
+  "power_out",
+  "heat_risk",
+  "wear_200"
+ ],
+ "config": {
+  "hidden": [
+   128,
+   128
+  ],
+  "dropout": 0.05,
+  "batch_norm": false,
+  "optimizer": "adam",
+  "lr": 0.0036,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "batch_size": 16,
+  "epochs": 150,
+  "early_stopping": 25,
+  "class_weight": false,
+  "engineered": true,
+  "rules": true,
+  "seed": 42,
+  "label": "T027"
+ },
+ "params": 18689,
+ "best_epoch": 40,
+ "epochs_run": 65,
+ "history": {
+  "train_loss": [
+   0.061943021088372914,
+   0.04432029145952713,
+   0.04323820256541616,
+   0.03852331536476101,
+   0.039206818455584914,
+   0.03834836620486541,
+   0.03619677670808908,
+   0.03600766105610611,
+   0.0363154466467843,
+   0.03816721076934066,
+   0.03629188256956903,
+   0.03607170440519362,
+   0.036957496297699566,
+   0.03575923890740212,
+   0.03299430962741774,
+   0.035708251720094786,
+   0.03304705466203658,
+   0.0356654876217113,
+   0.03499942059826572,
+   0.032820972938822315,
+   0.035938361453624175,
+   0.03344007528837704,
+   0.03163038902603356,
+   0.033942479939931734,
+   0.03524338988297885,
+   0.0340893687529689,
+   0.032426861564778454,
+   0.03365344613323188,
+   0.03482036429763372,
+   0.031802855403162536,
+   0.03184102848780874,
+   0.03327823682816233,
+   0.03425284547242336,
+   0.03278194937718633,
+   0.030542941793541622,
+   0.03059951608042632,
+   0.03341098980139941,
+   0.032732299587456506,
+   0.03297339477862365,
+   0.03367402608861448,
+   0.033282618152509845,
+   0.03094308361876756,
+   0.03117025394621305,
+   0.034991621001490524,
+   0.031407188717675,
+   0.03292562516317412,
+   0.031094782190530426,
+   0.0330077964292307,
+   0.02964126461118992,
+   0.029796870567287054,
+   0.03174061647223841,
+   0.02935044270411267,
+   0.03241246614851324,
+   0.032491232385493014,
+   0.03097090237950241,
+   0.031316445873301874,
+   0.03210290783315265,
+   0.031035150045861624,
+   0.031176020541261614,
+   0.029696074393112212,
+   0.030892221617412622,
+   0.028772854724034135,
+   0.028000391553821308,
+   0.02992081867263187,
+   0.03398254063499293
+  ],
+  "val_loss": [
+   0.03689125180244446,
+   0.04688892513513565,
+   0.03848281502723694,
+   0.032301899045705795,
+   0.03322697430849075,
+   0.03754431754350662,
+   0.035892974585294724,
+   0.028903501108288765,
+   0.029538001865148544,
+   0.03780383616685867,
+   0.028071027249097824,
+   0.03707648441195488,
+   0.030878152698278427,
+   0.02959594503045082,
+   0.04122769832611084,
+   0.0287886131554842,
+   0.03292127326130867,
+   0.034993551671504974,
+   0.028840873390436172,
+   0.030457753688097,
+   0.026982706040143967,
+   0.02998219057917595,
+   0.033820990473032,
+   0.029118934646248817,
+   0.03220316767692566,
+   0.027684275060892105,
+   0.028483573347330093,
+   0.029643580317497253,
+   0.030550125986337662,
+   0.027576614171266556,
+   0.03205258771777153,
+   0.03659238666296005,
+   0.026233205571770668,
+   0.030499305576086044,
+   0.029765799641609192,
+   0.025445114821195602,
+   0.02454228512942791,
+   0.02657460980117321,
+   0.025890057906508446,
+   0.024225080385804176,
+   0.028056953102350235,
+   0.02696886472404003,
+   0.027351388707756996,
+   0.03128433600068092,
+   0.029301369562745094,
+   0.026814043521881104,
+   0.02874584123492241,
+   0.025079628452658653,
+   0.02627846784889698,
+   0.02474876120686531,
+   0.028187353163957596,
+   0.03731818124651909,
+   0.026034967973828316,
+   0.027547668665647507,
+   0.024825355038046837,
+   0.030061980709433556,
+   0.030554553493857384,
+   0.02629403956234455,
+   0.0257723405957222,
+   0.025982879102230072,
+   0.02689257077872753,
+   0.02671731635928154,
+   0.029088318347930908,
+   0.027768485248088837,
+   0.026918217539787292
+  ],
+  "val_pr_auc": [
+   0.8952439579839108,
+   0.8943041640633533,
+   0.878887918559137,
+   0.8982581956839437,
+   0.9085884221152984,
+   0.8857516604450453,
+   0.896449391025664,
+   0.9147956474834162,
+   0.9198190385969475,
+   0.8869395751171988,
+   0.9191274149272155,
+   0.8901248746108164,
+   0.9219161951212865,
+   0.92106865036973,
+   0.8990812775131325,
+   0.9211701197152028,
+   0.8894515447391245,
+   0.9017325727781093,
+   0.9255141661673482,
+   0.9134161905018774,
+   0.9306560053274371,
+   0.9175170103598068,
+   0.8951100337331426,
+   0.9262161962163196,
+   0.9129448906819069,
+   0.9191395154150171,
+   0.9244282044342758,
+   0.906480321411888,
+   0.9088675824144163,
+   0.9255912567725599,
+   0.905035403332742,
+   0.8893827792165645,
+   0.9287239198911341,
+   0.9131807419560333,
+   0.929444142720965,
+   0.9256017218166538,
+   0.9334714143029992,
+   0.9273531238550882,
+   0.9266750581978286,
+   0.9332107943570515,
+   0.9285197384731944,
+   0.9284000086498543,
+   0.9166397990517634,
+   0.9087259708057741,
+   0.9302351763702426,
+   0.9225557114721984,
+   0.9229286942002521,
+   0.9279270778236717,
+   0.9278629626259165,
+   0.9269562900148693,
+   0.920345828553288,
+   0.9202286546416238,
+   0.9300848713920509,
+   0.9297157474488873,
+   0.9337180920051423,
+   0.9172042690577433,
+   0.9193876438445788,
+   0.9256018976668264,
+   0.9306888823066346,
+   0.9312571168569455,
+   0.9137470253557263,
+   0.9330062903609683,
+   0.915349325046513,
+   0.9391343462052678,
+   0.9307091185331716
+  ],
+  "lr": [
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036,
+   0.0036
+  ]
+ },
+ "models": {
+  "mlp11": {
+   "threshold": 0.18,
+   "validation": {
+    "threshold": 0.18,
+    "recall": 0.8235294117647058,
+    "precision": 0.7241379310344828,
+    "f1": 0.7706422018348624,
+    "pr_auc": 0.8148129803529289,
+    "roc_auc": 0.9811634798847075,
+    "tp": 42,
+    "fp": 16,
+    "fn": 9,
+    "tn": 1433,
+    "cost": 106.0
+   },
+   "test": {
+    "threshold": 0.18,
+    "recall": 0.8823529411764706,
+    "precision": 0.625,
+    "f1": 0.7317073170731707,
+    "pr_auc": 0.8504661580550987,
+    "roc_auc": 0.9842081760240329,
+    "tp": 45,
+    "fp": 27,
+    "fn": 6,
+    "tn": 1422,
+    "cost": 87.0
+   },
+   "caught_by_cause": {
+    "TWF": [
+     3,
+     8
+    ],
+    "HDF": [
+     18,
+     18
+    ],
+    "PWF": [
+     13,
+     13
+    ],
+    "OSF": [
+     14,
+     15
+    ],
+    "RNF": [
+     0,
+     0
+    ]
+   },
+   "no_cause": [
+    0,
+    0
+   ],
+   "missed": [
+    {
+     "product_id": "L48106",
+     "Air temperature [K]": 295.6,
+     "Process temperature [K]": 306.1,
+     "Rotational speed [rpm]": 1372.0,
+     "Torque [Nm]": 55.6,
+     "Tool wear [min]": 215.0,
+     "proba": 0.17261487245559692,
+     "cause": [
+      "OSF"
+     ]
+    },
+    {
+     "product_id": "M22286",
+     "Air temperature [K]": 300.0,
+     "Process temperature [K]": 311.4,
+     "Rotational speed [rpm]": 1692.0,
+     "Torque [Nm]": 29.0,
+     "Tool wear [min]": 216.0,
+     "proba": 0.03717881068587303,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55379",
+     "Air temperature [K]": 299.2,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1737.0,
+     "Torque [Nm]": 27.0,
+     "Tool wear [min]": 225.0,
+     "proba": 0.030262324959039688,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M16856",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.0,
+     "Rotational speed [rpm]": 1416.0,
+     "Torque [Nm]": 38.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.013977709226310253,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L56354",
+     "Air temperature [K]": 297.8,
+     "Process temperature [K]": 308.9,
+     "Rotational speed [rpm]": 1871.0,
+     "Torque [Nm]": 25.6,
+     "Tool wear [min]": 200.0,
+     "proba": 0.006279762368649244,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55870",
+     "Air temperature [K]": 297.1,
+     "Process temperature [K]": 308.5,
+     "Rotational speed [rpm]": 1323.0,
+     "Torque [Nm]": 44.4,
+     "Tool wear [min]": 207.0,
+     "proba": 0.0008047217852436006,
+     "cause": [
+      "TWF"
+     ]
+    }
+   ],
+   "false_alarms": [
+    {
+     "product_id": "L54857",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 311.7,
+     "Rotational speed [rpm]": 1428.0,
+     "Torque [Nm]": 52.6,
+     "Tool wear [min]": 208.0,
+     "proba": 0.9597502946853638,
+     "cause": []
+    },
+    {
+     "product_id": "L51120",
+     "Air temperature [K]": 302.3,
+     "Process temperature [K]": 311.5,
+     "Rotational speed [rpm]": 1395.0,
+     "Torque [Nm]": 54.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.7885186672210693,
+     "cause": []
+    },
+    {
+     "product_id": "M19072",
+     "Air temperature [K]": 302.0,
+     "Process temperature [K]": 310.6,
+     "Rotational speed [rpm]": 1392.0,
+     "Torque [Nm]": 60.5,
+     "Tool wear [min]": 10.0,
+     "proba": 0.7553135752677917,
+     "cause": []
+    },
+    {
+     "product_id": "L55787",
+     "Air temperature [K]": 297.5,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1433.0,
+     "Torque [Nm]": 50.0,
+     "Tool wear [min]": 218.0,
+     "proba": 0.7501974105834961,
+     "cause": []
+    },
+    {
+     "product_id": "L54250",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1333.0,
+     "Torque [Nm]": 61.0,
+     "Tool wear [min]": 177.0,
+     "proba": 0.699561595916748,
+     "cause": []
+    },
+    {
+     "product_id": "L51119",
+     "Air temperature [K]": 302.5,
+     "Process temperature [K]": 311.6,
+     "Rotational speed [rpm]": 1400.0,
+     "Torque [Nm]": 54.0,
+     "Tool wear [min]": 196.0,
+     "proba": 0.6440000534057617,
+     "cause": []
+    },
+    {
+     "product_id": "L53166",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1440.0,
+     "Torque [Nm]": 52.5,
+     "Tool wear [min]": 200.0,
+     "proba": 0.43876925110816956,
+     "cause": []
+    },
+    {
+     "product_id": "L51813",
+     "Air temperature [K]": 303.0,
+     "Process temperature [K]": 311.2,
+     "Rotational speed [rpm]": 1382.0,
+     "Torque [Nm]": 50.5,
+     "Tool wear [min]": 203.0,
+     "proba": 0.3895086646080017,
+     "cause": []
+    },
+    {
+     "product_id": "L55456",
+     "Air temperature [K]": 298.8,
+     "Process temperature [K]": 310.5,
+     "Rotational speed [rpm]": 1384.0,
+     "Torque [Nm]": 52.8,
+     "Tool wear [min]": 200.0,
+     "proba": 0.3604777753353119,
+     "cause": []
+    },
+    {
+     "product_id": "H35920",
+     "Air temperature [K]": 301.0,
+     "Process temperature [K]": 310.1,
+     "Rotational speed [rpm]": 1454.0,
+     "Torque [Nm]": 44.1,
+     "Tool wear [min]": 217.0,
+     "proba": 0.354656457901001,
+     "cause": []
+    },
+    {
+     "product_id": "L54266",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 310.4,
+     "Rotational speed [rpm]": 2514.0,
+     "Torque [Nm]": 13.4,
+     "Tool wear [min]": 215.0,
+     "proba": 0.34379851818084717,
+     "cause": []
+    },
+    {
+     "product_id": "L50084",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 309.4,
+     "Rotational speed [rpm]": 2496.0,
+     "Torque [Nm]": 13.5,
+     "Tool wear [min]": 111.0,
+     "proba": 0.3430505394935608,
+     "cause": []
+    },
+    {
+     "product_id": "M19273",
+     "Air temperature [K]": 302.7,
+     "Process temperature [K]": 310.5,
+     "Rotational speed [rpm]": 1398.0,
+     "Torque [Nm]": 47.3,
+     "Tool wear [min]": 70.0,
+     "proba": 0.33250510692596436,
+     "cause": []
+    },
+    {
+     "product_id": "M17886",
+     "Air temperature [K]": 300.4,
+     "Process temperature [K]": 309.5,
+     "Rotational speed [rpm]": 1888.0,
+     "Torque [Nm]": 21.9,
+     "Tool wear [min]": 221.0,
+     "proba": 0.32906225323677063,
+     "cause": []
+    },
+    {
+     "product_id": "M19614",
+     "Air temperature [K]": 303.3,
+     "Process temperature [K]": 311.5,
+     "Rotational speed [rpm]": 1384.0,
+     "Torque [Nm]": 54.8,
+     "Tool wear [min]": 48.0,
+     "proba": 0.31647300720214844,
+     "cause": []
+    },
+    {
+     "product_id": "M18716",
+     "Air temperature [K]": 302.4,
+     "Process temperature [K]": 311.2,
+     "Rotational speed [rpm]": 1330.0,
+     "Torque [Nm]": 58.6,
+     "Tool wear [min]": 201.0,
+     "proba": 0.30247125029563904,
+     "cause": []
+    },
+    {
+     "product_id": "L49792",
+     "Air temperature [K]": 299.4,
+     "Process temperature [K]": 309.1,
+     "Rotational speed [rpm]": 2421.0,
+     "Torque [Nm]": 14.2,
+     "Tool wear [min]": 57.0,
+     "proba": 0.30124521255493164,
+     "cause": []
+    },
+    {
+     "product_id": "H32860",
+     "Air temperature [K]": 301.6,
+     "Process temperature [K]": 310.6,
+     "Rotational speed [rpm]": 1400.0,
+     "Torque [Nm]": 49.5,
+     "Tool wear [min]": 211.0,
+     "proba": 0.29876670241355896,
+     "cause": []
+    },
+    {
+     "product_id": "H34804",
+     "Air temperature [K]": 302.8,
+     "Process temperature [K]": 312.3,
+     "Rotational speed [rpm]": 1483.0,
+     "Torque [Nm]": 47.2,
+     "Tool wear [min]": 223.0,
+     "proba": 0.2834838926792145,
+     "cause": []
+    },
+    {
+     "product_id": "L51564",
+     "Air temperature [K]": 301.8,
+     "Process temperature [K]": 309.6,
+     "Rotational speed [rpm]": 1443.0,
+     "Torque [Nm]": 42.7,
+     "Tool wear [min]": 231.0,
+     "proba": 0.27924028038978577,
+     "cause": []
+    },
+    {
+     "product_id": "L52372",
+     "Air temperature [K]": 303.9,
+     "Process temperature [K]": 313.1,
+     "Rotational speed [rpm]": 1310.0,
+     "Torque [Nm]": 62.9,
+     "Tool wear [min]": 130.0,
+     "proba": 0.2460792064666748,
+     "cause": []
+    },
+    {
+     "product_id": "H33276",
+     "Air temperature [K]": 302.5,
+     "Process temperature [K]": 311.5,
+     "Rotational speed [rpm]": 1496.0,
+     "Torque [Nm]": 43.8,
+     "Tool wear [min]": 218.0,
+     "proba": 0.23508237302303314,
+     "cause": []
+    },
+    {
+     "product_id": "M19454",
+     "Air temperature [K]": 303.0,
+     "Process temperature [K]": 311.2,
+     "Rotational speed [rpm]": 1387.0,
+     "Torque [Nm]": 41.4,
+     "Tool wear [min]": 100.0,
+     "proba": 0.22489531338214874,
+     "cause": []
+    },
+    {
+     "product_id": "L47597",
+     "Air temperature [K]": 297.4,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1394.0,
+     "Torque [Nm]": 50.1,
+     "Tool wear [min]": 213.0,
+     "proba": 0.21780572831630707,
+     "cause": []
+    },
+    {
+     "product_id": "L53792",
+     "Air temperature [K]": 301.6,
+     "Process temperature [K]": 310.6,
+     "Rotational speed [rpm]": 1222.0,
+     "Torque [Nm]": 70.0,
+     "Tool wear [min]": 62.0,
+     "proba": 0.21549388766288757,
+     "cause": []
+    },
+    {
+     "product_id": "H32270",
+     "Air temperature [K]": 300.5,
+     "Process temperature [K]": 309.3,
+     "Rotational speed [rpm]": 1471.0,
+     "Torque [Nm]": 45.2,
+     "Tool wear [min]": 223.0,
+     "proba": 0.2044244110584259,
+     "cause": []
+    },
+    {
+     "product_id": "H29571",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.2,
+     "Rotational speed [rpm]": 1478.0,
+     "Torque [Nm]": 43.5,
+     "Tool wear [min]": 206.0,
+     "proba": 0.20384728908538818,
+     "cause": []
+    }
+   ]
+  },
+  "mlp15": {
+   "threshold": 0.19,
+   "validation": {
+    "threshold": 0.19,
+    "recall": 0.8823529411764706,
+    "precision": 0.8181818181818182,
+    "f1": 0.8490566037735849,
+    "pr_auc": 0.9237144932575264,
+    "roc_auc": 0.988037727168162,
+    "tp": 45,
+    "fp": 10,
+    "fn": 6,
+    "tn": 1439,
+    "cost": 70.0
+   },
+   "test": {
+    "threshold": 0.19,
+    "recall": 0.9019607843137255,
+    "precision": 0.6764705882352942,
+    "f1": 0.773109243697479,
+    "pr_auc": 0.9245602745262622,
+    "roc_auc": 0.9876047037172355,
+    "tp": 46,
+    "fp": 22,
+    "fn": 5,
+    "tn": 1427,
+    "cost": 72.0
+   },
+   "caught_by_cause": {
+    "TWF": [
+     3,
+     8
+    ],
+    "HDF": [
+     18,
+     18
+    ],
+    "PWF": [
+     13,
+     13
+    ],
+    "OSF": [
+     15,
+     15
+    ],
+    "RNF": [
+     0,
+     0
+    ]
+   },
+   "no_cause": [
+    0,
+    0
+   ],
+   "missed": [
+    {
+     "product_id": "L55379",
+     "Air temperature [K]": 299.2,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1737.0,
+     "Torque [Nm]": 27.0,
+     "Tool wear [min]": 225.0,
+     "proba": 0.12001197785139084,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L56354",
+     "Air temperature [K]": 297.8,
+     "Process temperature [K]": 308.9,
+     "Rotational speed [rpm]": 1871.0,
+     "Torque [Nm]": 25.6,
+     "Tool wear [min]": 200.0,
+     "proba": 0.10374284535646439,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M22286",
+     "Air temperature [K]": 300.0,
+     "Process temperature [K]": 311.4,
+     "Rotational speed [rpm]": 1692.0,
+     "Torque [Nm]": 29.0,
+     "Tool wear [min]": 216.0,
+     "proba": 0.06767304986715317,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55870",
+     "Air temperature [K]": 297.1,
+     "Process temperature [K]": 308.5,
+     "Rotational speed [rpm]": 1323.0,
+     "Torque [Nm]": 44.4,
+     "Tool wear [min]": 207.0,
+     "proba": 0.020407306030392647,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M16856",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.0,
+     "Rotational speed [rpm]": 1416.0,
+     "Torque [Nm]": 38.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.0003668959834612906,
+     "cause": [
+      "TWF"
+     ]
+    }
+   ],
+   "false_alarms": [
+    {
+     "product_id": "L54857",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 311.7,
+     "Rotational speed [rpm]": 1428.0,
+     "Torque [Nm]": 52.6,
+     "Tool wear [min]": 208.0,
+     "proba": 0.9819431900978088,
+     "cause": []
+    },
+    {
+     "product_id": "L55787",
+     "Air temperature [K]": 297.5,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1433.0,
+     "Torque [Nm]": 50.0,
+     "Tool wear [min]": 218.0,
+     "proba": 0.9493892788887024,
+     "cause": []
+    },
+    {
+     "product_id": "L55456",
+     "Air temperature [K]": 298.8,
+     "Process temperature [K]": 310.5,
+     "Rotational speed [rpm]": 1384.0,
+     "Torque [Nm]": 52.8,
+     "Tool wear [min]": 200.0,
+     "proba": 0.9122439026832581,
+     "cause": []
+    },
+    {
+     "product_id": "L54250",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1333.0,
+     "Torque [Nm]": 61.0,
+     "Tool wear [min]": 177.0,
+     "proba": 0.8922993540763855,
+     "cause": []
+    },
+    {
+     "product_id": "L53166",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1440.0,
+     "Torque [Nm]": 52.5,
+     "Tool wear [min]": 200.0,
+     "proba": 0.8421214818954468,
+     "cause": []
+    },
+    {
+     "product_id": "L47597",
+     "Air temperature [K]": 297.4,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1394.0,
+     "Torque [Nm]": 50.1,
+     "Tool wear [min]": 213.0,
+     "proba": 0.8232235908508301,
+     "cause": []
+    },
+    {
+     "product_id": "L51120",
+     "Air temperature [K]": 302.3,
+     "Process temperature [K]": 311.5,
+     "Rotational speed [rpm]": 1395.0,
+     "Torque [Nm]": 54.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.5730891823768616,
+     "cause": []
+    },
+    {
+     "product_id": "L55616",
+     "Air temperature [K]": 298.7,
+     "Process temperature [K]": 309.9,
+     "Rotational speed [rpm]": 1371.0,
+     "Torque [Nm]": 51.3,
+     "Tool wear [min]": 201.0,
+     "proba": 0.5501106977462769,
+     "cause": []
+    },
+    {
+     "product_id": "L49096",
+     "Air temperature [K]": 298.0,
+     "Process temperature [K]": 307.7,
+     "Rotational speed [rpm]": 1387.0,
+     "Torque [Nm]": 50.8,
+     "Tool wear [min]": 204.0,
+     "proba": 0.38419783115386963,
+     "cause": []
+    },
+    {
+     "product_id": "H35402",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 310.8,
+     "Rotational speed [rpm]": 1296.0,
+     "Torque [Nm]": 58.2,
+     "Tool wear [min]": 204.0,
+     "proba": 0.37889233231544495,
+     "cause": []
+    },
+    {
+     "product_id": "L55373",
+     "Air temperature [K]": 299.5,
+     "Process temperature [K]": 310.8,
+     "Rotational speed [rpm]": 1873.0,
+     "Torque [Nm]": 22.3,
+     "Tool wear [min]": 211.0,
+     "proba": 0.3625626266002655,
+     "cause": []
+    },
+    {
+     "product_id": "L51119",
+     "Air temperature [K]": 302.5,
+     "Process temperature [K]": 311.6,
+     "Rotational speed [rpm]": 1400.0,
+     "Torque [Nm]": 54.0,
+     "Tool wear [min]": 196.0,
+     "proba": 0.33796191215515137,
+     "cause": []
+    },
+    {
+     "product_id": "M17886",
+     "Air temperature [K]": 300.4,
+     "Process temperature [K]": 309.5,
+     "Rotational speed [rpm]": 1888.0,
+     "Torque [Nm]": 21.9,
+     "Tool wear [min]": 221.0,
+     "proba": 0.3001856803894043,
+     "cause": []
+    },
+    {
+     "product_id": "L51813",
+     "Air temperature [K]": 303.0,
+     "Process temperature [K]": 311.2,
+     "Rotational speed [rpm]": 1382.0,
+     "Torque [Nm]": 50.5,
+     "Tool wear [min]": 203.0,
+     "proba": 0.2646443545818329,
+     "cause": []
+    },
+    {
+     "product_id": "H32270",
+     "Air temperature [K]": 300.5,
+     "Process temperature [K]": 309.3,
+     "Rotational speed [rpm]": 1471.0,
+     "Torque [Nm]": 45.2,
+     "Tool wear [min]": 223.0,
+     "proba": 0.23465920984745026,
+     "cause": []
+    },
+    {
+     "product_id": "H35920",
+     "Air temperature [K]": 301.0,
+     "Process temperature [K]": 310.1,
+     "Rotational speed [rpm]": 1454.0,
+     "Torque [Nm]": 44.1,
+     "Tool wear [min]": 217.0,
+     "proba": 0.2280312180519104,
+     "cause": []
+    },
+    {
+     "product_id": "L55208",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 311.8,
+     "Rotational speed [rpm]": 1501.0,
+     "Torque [Nm]": 44.8,
+     "Tool wear [min]": 226.0,
+     "proba": 0.21674054861068726,
+     "cause": []
+    },
+    {
+     "product_id": "H32860",
+     "Air temperature [K]": 301.6,
+     "Process temperature [K]": 310.6,
+     "Rotational speed [rpm]": 1400.0,
+     "Torque [Nm]": 49.5,
+     "Tool wear [min]": 211.0,
+     "proba": 0.21570679545402527,
+     "cause": []
+    },
+    {
+     "product_id": "L53519",
+     "Air temperature [K]": 300.5,
+     "Process temperature [K]": 310.0,
+     "Rotational speed [rpm]": 1451.0,
+     "Torque [Nm]": 48.6,
+     "Tool wear [min]": 208.0,
+     "proba": 0.21424905955791473,
+     "cause": []
+    },
+    {
+     "product_id": "H35321",
+     "Air temperature [K]": 300.8,
+     "Process temperature [K]": 310.4,
+     "Rotational speed [rpm]": 1419.0,
+     "Torque [Nm]": 46.4,
+     "Tool wear [min]": 200.0,
+     "proba": 0.20775362849235535,
+     "cause": []
+    },
+    {
+     "product_id": "L57008",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 309.4,
+     "Rotational speed [rpm]": 1385.0,
+     "Torque [Nm]": 50.0,
+     "Tool wear [min]": 201.0,
+     "proba": 0.20167338848114014,
+     "cause": []
+    },
+    {
+     "product_id": "H34055",
+     "Air temperature [K]": 303.1,
+     "Process temperature [K]": 311.3,
+     "Rotational speed [rpm]": 1494.0,
+     "Torque [Nm]": 42.7,
+     "Tool wear [min]": 221.0,
+     "proba": 0.19532090425491333,
+     "cause": []
+    }
+   ]
+  },
+  "T027": {
+   "threshold": 0.21,
+   "validation": {
+    "threshold": 0.21,
+    "recall": 0.8823529411764706,
+    "precision": 0.9,
+    "f1": 0.8910891089108911,
+    "pr_auc": 0.9332107943570515,
+    "roc_auc": 0.9846411994749591,
+    "tp": 45,
+    "fp": 5,
+    "fn": 6,
+    "tn": 1444,
+    "cost": 65.0
+   },
+   "test": {
+    "threshold": 0.21,
+    "recall": 0.8823529411764706,
+    "precision": 0.8181818181818182,
+    "f1": 0.8490566037735849,
+    "pr_auc": 0.9259387569556269,
+    "roc_auc": 0.9829632336026198,
+    "tp": 45,
+    "fp": 10,
+    "fn": 6,
+    "tn": 1439,
+    "cost": 70.0
+   },
+   "caught_by_cause": {
+    "TWF": [
+     2,
+     8
+    ],
+    "HDF": [
+     18,
+     18
+    ],
+    "PWF": [
+     13,
+     13
+    ],
+    "OSF": [
+     15,
+     15
+    ],
+    "RNF": [
+     0,
+     0
+    ]
+   },
+   "no_cause": [
+    0,
+    0
+   ],
+   "missed": [
+    {
+     "product_id": "L56354",
+     "Air temperature [K]": 297.8,
+     "Process temperature [K]": 308.9,
+     "Rotational speed [rpm]": 1871.0,
+     "Torque [Nm]": 25.6,
+     "Tool wear [min]": 200.0,
+     "proba": 0.0946531668305397,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55379",
+     "Air temperature [K]": 299.2,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1737.0,
+     "Torque [Nm]": 27.0,
+     "Tool wear [min]": 225.0,
+     "proba": 0.09402033686637878,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M22286",
+     "Air temperature [K]": 300.0,
+     "Process temperature [K]": 311.4,
+     "Rotational speed [rpm]": 1692.0,
+     "Torque [Nm]": 29.0,
+     "Tool wear [min]": 216.0,
+     "proba": 0.07837825268507004,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "H32278",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 309.4,
+     "Rotational speed [rpm]": 1380.0,
+     "Torque [Nm]": 47.6,
+     "Tool wear [min]": 246.0,
+     "proba": 0.05973806232213974,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55870",
+     "Air temperature [K]": 297.1,
+     "Process temperature [K]": 308.5,
+     "Rotational speed [rpm]": 1323.0,
+     "Torque [Nm]": 44.4,
+     "Tool wear [min]": 207.0,
+     "proba": 0.021647151559591293,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M16856",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.0,
+     "Rotational speed [rpm]": 1416.0,
+     "Torque [Nm]": 38.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.00044220348354429007,
+     "cause": [
+      "TWF"
+     ]
+    }
+   ],
+   "false_alarms": [
+    {
+     "product_id": "L55787",
+     "Air temperature [K]": 297.5,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1433.0,
+     "Torque [Nm]": 50.0,
+     "Tool wear [min]": 218.0,
+     "proba": 0.7006568312644958,
+     "cause": []
+    },
+    {
+     "product_id": "L54857",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 311.7,
+     "Rotational speed [rpm]": 1428.0,
+     "Torque [Nm]": 52.6,
+     "Tool wear [min]": 208.0,
+     "proba": 0.5870084762573242,
+     "cause": []
+    },
+    {
+     "product_id": "L54250",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1333.0,
+     "Torque [Nm]": 61.0,
+     "Tool wear [min]": 177.0,
+     "proba": 0.5651170015335083,
+     "cause": []
+    },
+    {
+     "product_id": "L47597",
+     "Air temperature [K]": 297.4,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1394.0,
+     "Torque [Nm]": 50.1,
+     "Tool wear [min]": 213.0,
+     "proba": 0.4333139657974243,
+     "cause": []
+    },
+    {
+     "product_id": "L53166",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1440.0,
+     "Torque [Nm]": 52.5,
+     "Tool wear [min]": 200.0,
+     "proba": 0.3781963288784027,
+     "cause": []
+    },
+    {
+     "product_id": "L49096",
+     "Air temperature [K]": 298.0,
+     "Process temperature [K]": 307.7,
+     "Rotational speed [rpm]": 1387.0,
+     "Torque [Nm]": 50.8,
+     "Tool wear [min]": 204.0,
+     "proba": 0.3456089496612549,
+     "cause": []
+    },
+    {
+     "product_id": "M18716",
+     "Air temperature [K]": 302.4,
+     "Process temperature [K]": 311.2,
+     "Rotational speed [rpm]": 1330.0,
+     "Torque [Nm]": 58.6,
+     "Tool wear [min]": 201.0,
+     "proba": 0.30979683995246887,
+     "cause": []
+    },
+    {
+     "product_id": "L55456",
+     "Air temperature [K]": 298.8,
+     "Process temperature [K]": 310.5,
+     "Rotational speed [rpm]": 1384.0,
+     "Torque [Nm]": 52.8,
+     "Tool wear [min]": 200.0,
+     "proba": 0.296609491109848,
+     "cause": []
+    },
+    {
+     "product_id": "M17886",
+     "Air temperature [K]": 300.4,
+     "Process temperature [K]": 309.5,
+     "Rotational speed [rpm]": 1888.0,
+     "Torque [Nm]": 21.9,
+     "Tool wear [min]": 221.0,
+     "proba": 0.2628518044948578,
+     "cause": []
+    },
+    {
+     "product_id": "M20343",
+     "Air temperature [K]": 302.6,
+     "Process temperature [K]": 312.1,
+     "Rotational speed [rpm]": 2000.0,
+     "Torque [Nm]": 21.9,
+     "Tool wear [min]": 200.0,
+     "proba": 0.2620091438293457,
+     "cause": []
+    }
+   ]
+  },
+  "rules": {
+   "threshold": 0.5,
+   "validation": {
+    "threshold": 0.5,
+    "recall": 0.8627450980392157,
+    "precision": 1.0,
+    "f1": 0.9263157894736842,
+    "pr_auc": 0.8674117647058824,
+    "roc_auc": 0.9313725490196079,
+    "tp": 44,
+    "fp": 0,
+    "fn": 7,
+    "tn": 1449,
+    "cost": 70.0
+   },
+   "test": {
+    "threshold": 0.5,
+    "recall": 0.8627450980392157,
+    "precision": 1.0,
+    "f1": 0.9263157894736842,
+    "pr_auc": 0.8674117647058824,
+    "roc_auc": 0.9313725490196079,
+    "tp": 44,
+    "fp": 0,
+    "fn": 7,
+    "tn": 1449,
+    "cost": 70.0
+   },
+   "caught_by_cause": {
+    "TWF": [
+     1,
+     8
+    ],
+    "HDF": [
+     18,
+     18
+    ],
+    "PWF": [
+     13,
+     13
+    ],
+    "OSF": [
+     15,
+     15
+    ],
+    "RNF": [
+     0,
+     0
+    ]
+   },
+   "no_cause": [
+    0,
+    0
+   ],
+   "missed": [
+    {
+     "product_id": "M16856",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.0,
+     "Rotational speed [rpm]": 1416.0,
+     "Torque [Nm]": 38.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M17801",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 309.6,
+     "Rotational speed [rpm]": 1996.0,
+     "Torque [Nm]": 19.8,
+     "Tool wear [min]": 203.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "H32278",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 309.4,
+     "Rotational speed [rpm]": 1380.0,
+     "Torque [Nm]": 47.6,
+     "Tool wear [min]": 246.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L56354",
+     "Air temperature [K]": 297.8,
+     "Process temperature [K]": 308.9,
+     "Rotational speed [rpm]": 1871.0,
+     "Torque [Nm]": 25.6,
+     "Tool wear [min]": 200.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M22286",
+     "Air temperature [K]": 300.0,
+     "Process temperature [K]": 311.4,
+     "Rotational speed [rpm]": 1692.0,
+     "Torque [Nm]": 29.0,
+     "Tool wear [min]": 216.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55870",
+     "Air temperature [K]": 297.1,
+     "Process temperature [K]": 308.5,
+     "Rotational speed [rpm]": 1323.0,
+     "Torque [Nm]": 44.4,
+     "Tool wear [min]": 207.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55379",
+     "Air temperature [K]": 299.2,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1737.0,
+     "Torque [Nm]": 27.0,
+     "Tool wear [min]": 225.0,
+     "proba": 0.0,
+     "cause": [
+      "TWF"
+     ]
+    }
+   ],
+   "false_alarms": []
+  },
+  "rf15": {
+   "threshold": 0.24,
+   "validation": {
+    "threshold": 0.24,
+    "recall": 0.8627450980392157,
+    "precision": 0.9361702127659575,
+    "f1": 0.8979591836734694,
+    "pr_auc": 0.9265590451087574,
+    "roc_auc": 0.9833691930878632,
+    "tp": 44,
+    "fp": 3,
+    "fn": 7,
+    "tn": 1446,
+    "cost": 73.0
+   },
+   "test": {
+    "threshold": 0.24,
+    "recall": 0.8627450980392157,
+    "precision": 0.9565217391304348,
+    "f1": 0.9072164948453608,
+    "pr_auc": 0.9249178385121029,
+    "roc_auc": 0.9911974451616395,
+    "tp": 44,
+    "fp": 2,
+    "fn": 7,
+    "tn": 1447,
+    "cost": 72.0
+   },
+   "caught_by_cause": {
+    "TWF": [
+     1,
+     8
+    ],
+    "HDF": [
+     18,
+     18
+    ],
+    "PWF": [
+     13,
+     13
+    ],
+    "OSF": [
+     15,
+     15
+    ],
+    "RNF": [
+     0,
+     0
+    ]
+   },
+   "no_cause": [
+    0,
+    0
+   ],
+   "missed": [
+    {
+     "product_id": "H32278",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 309.4,
+     "Rotational speed [rpm]": 1380.0,
+     "Torque [Nm]": 47.6,
+     "Tool wear [min]": 246.0,
+     "proba": 0.21666666666666667,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55870",
+     "Air temperature [K]": 297.1,
+     "Process temperature [K]": 308.5,
+     "Rotational speed [rpm]": 1323.0,
+     "Torque [Nm]": 44.4,
+     "Tool wear [min]": 207.0,
+     "proba": 0.1,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L55379",
+     "Air temperature [K]": 299.2,
+     "Process temperature [K]": 310.7,
+     "Rotational speed [rpm]": 1737.0,
+     "Torque [Nm]": 27.0,
+     "Tool wear [min]": 225.0,
+     "proba": 0.06666666666666667,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M17801",
+     "Air temperature [K]": 300.7,
+     "Process temperature [K]": 309.6,
+     "Rotational speed [rpm]": 1996.0,
+     "Torque [Nm]": 19.8,
+     "Tool wear [min]": 203.0,
+     "proba": 0.06333333333333334,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "L56354",
+     "Air temperature [K]": 297.8,
+     "Process temperature [K]": 308.9,
+     "Rotational speed [rpm]": 1871.0,
+     "Torque [Nm]": 25.6,
+     "Tool wear [min]": 200.0,
+     "proba": 0.016666666666666666,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M22286",
+     "Air temperature [K]": 300.0,
+     "Process temperature [K]": 311.4,
+     "Rotational speed [rpm]": 1692.0,
+     "Torque [Nm]": 29.0,
+     "Tool wear [min]": 216.0,
+     "proba": 0.01,
+     "cause": [
+      "TWF"
+     ]
+    },
+    {
+     "product_id": "M16856",
+     "Air temperature [K]": 298.4,
+     "Process temperature [K]": 308.0,
+     "Rotational speed [rpm]": 1416.0,
+     "Torque [Nm]": 38.2,
+     "Tool wear [min]": 198.0,
+     "proba": 0.006666666666666667,
+     "cause": [
+      "TWF"
+     ]
+    }
+   ],
+   "false_alarms": [
+    {
+     "product_id": "L54266",
+     "Air temperature [K]": 300.6,
+     "Process temperature [K]": 310.4,
+     "Rotational speed [rpm]": 2514.0,
+     "Torque [Nm]": 13.4,
+     "Tool wear [min]": 215.0,
+     "proba": 0.31666666666666665,
+     "cause": []
+    },
+    {
+     "product_id": "L48770",
+     "Air temperature [K]": 298.2,
+     "Process temperature [K]": 308.4,
+     "Rotational speed [rpm]": 1497.0,
+     "Torque [Nm]": 37.7,
+     "Tool wear [min]": 207.0,
+     "proba": 0.25333333333333335,
+     "cause": []
+    }
+   ]
+  }
+ }
+}

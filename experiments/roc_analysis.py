@@ -15,7 +15,7 @@ import numpy as np
 import torch
 from sklearn.metrics import roc_curve
 
-from experiments.extra_analysis import load_deployed
+from experiments.extra_analysis import deployed_splits, load_deployed
 from src.data import make_splits
 from src.train import metrics_at, train_model
 from train_final import BASELINE
@@ -34,14 +34,15 @@ def describe(y: np.ndarray, p: np.ndarray, threshold: float) -> dict:
 def main():
     torch.set_num_threads(4)
     saved = json.loads((ROOT / "results" / "final.json").read_text(encoding="utf-8"))["test"]
-    raw, engineered = make_splits(engineered=False), make_splits(engineered=True)
+    raw = make_splits()
     baseline = train_model(replace(BASELINE, seed=42), raw)[0]
     final, meta = load_deployed()
+    s = deployed_splits(meta)
     out = {"baseline": describe(raw.y_test, baseline.predict_proba(torch.from_numpy(raw.X_test)).numpy(), 0.5),
-           "final": describe(engineered.y_test, final.predict_proba(torch.from_numpy(engineered.X_test)).numpy(),
+           "final": describe(s.y_test, final.predict_proba(torch.from_numpy(s.X_test)).numpy(),
                              float(meta["threshold"]))}
-    for key, name in (("baseline", "baseline@0.5"), ("final", f"final@{meta['threshold']}")):
-        assert abs(out[key]["roc_auc"] - saved[name]["roc_auc"]) < 1e-6, f"{key} differs from results/final.json"
+    for key in out:
+        assert abs(out[key]["roc_auc"] - saved[key]["roc_auc"]) < 1e-6, f"{key} differs from results/final.json"
     path = ROOT / "results" / "roc.json"
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print("saved", path)

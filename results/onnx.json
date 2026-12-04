@@ -1,45 +1,45 @@
 {
- "threshold": 0.18,
+ "threshold": 0.21,
  "latency": "median of 5000 single-machine predictions, 1 CPU thread",
  "rows": [
   {
    "model": "PyTorch",
    "file": "model.pt",
-   "bytes": 14269,
+   "bytes": 77501,
    "tp": 45,
    "fn": 6,
-   "fp": 27,
-   "cost": 87.0,
-   "pr_auc": 0.8504661580550987,
+   "fp": 10,
+   "cost": 70.0,
+   "pr_auc": 0.9259387569556269,
    "max_probability_gap": 0.0,
    "changed_alerts": 0,
-   "latency_us": 98.59999408945441
+   "latency_us": 67.79993418604136
   },
   {
    "model": "ONNX float32",
    "file": "model.onnx",
-   "bytes": 12573,
+   "bytes": 75814,
    "tp": 45,
    "fn": 6,
-   "fp": 27,
-   "cost": 87.0,
-   "pr_auc": 0.8504661580550988,
-   "max_probability_gap": 1.1920928955078125e-07,
+   "fp": 10,
+   "cost": 70.0,
+   "pr_auc": 0.9259387569556269,
+   "max_probability_gap": 9.703217074275017e-08,
    "changed_alerts": 0,
-   "latency_us": 23.100001271814108
+   "latency_us": 42.0999713242054
   },
   {
    "model": "ONNX int8",
    "file": "model_int8.onnx",
-   "bytes": 7714,
-   "tp": 44,
-   "fn": 7,
-   "fp": 28,
-   "cost": 98.0,
-   "pr_auc": 0.8487738848805358,
-   "max_probability_gap": 0.18377214670181274,
-   "changed_alerts": 4,
-   "latency_us": 31.60000778734684
+   "bytes": 24019,
+   "tp": 45,
+   "fn": 6,
+   "fp": 10,
+   "cost": 70.0,
+   "pr_auc": 0.9268809899972263,
+   "max_probability_gap": 0.03291654586791992,
+   "changed_alerts": 0,
+   "latency_us": 13.499986380338669
   }
  ]
 }

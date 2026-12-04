@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src.data import TARGET, make_splits, split_raw
-from src.model import MLP
+from experiments.extra_analysis import deployed_splits, load_deployed
+from src.data import TARGET, split_raw
 from src.rules import OK, check, measure
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,13 +41,9 @@ def row_out(r, p) -> dict:
 
 
 def main():
-    meta = json.loads((MODELS / "model_meta.json").read_text(encoding="utf-8"))
-    cfg = meta["config"]
+    model, meta = load_deployed()
     thr = float(meta["threshold"])
-    model = MLP(len(meta["features"]), tuple(cfg["hidden"]), cfg["dropout"], cfg["batch_norm"])
-    model.load_state_dict(torch.load(MODELS / "model.pt", map_location="cpu"))
-    model.eval()
-    s = make_splits(engineered=True)
+    s = deployed_splits(meta)
     with torch.no_grad():
         p = model.predict_proba(torch.from_numpy(s.X_test)).numpy()
     _, _, test = split_raw()

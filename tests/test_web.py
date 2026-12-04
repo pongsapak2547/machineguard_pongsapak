@@ -39,8 +39,8 @@ class WebTest(unittest.TestCase):
 
     def test_sample_counts(self):
         rows = self.client.get("/api/sample").get_json()["rows"]
-        alerts = [r for r in rows if r["probability"] >= 0.18]
-        self.assertEqual((len(rows), len(alerts), sum(r["actual"] for r in alerts)), (1500, 72, 45))
+        alerts = [r for r in rows if r["probability"] >= 0.21]
+        self.assertEqual((len(rows), len(alerts), sum(r["actual"] for r in alerts)), (1500, 55, 45))
 
     def test_tool_change_rule_covers_the_missed_wear_failure(self):
         info = self.client.get("/api/info").get_json()

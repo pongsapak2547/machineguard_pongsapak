@@ -1,0 +1,515 @@
+{
+ "passes": [
+  5000,
+  5001,
+  5002,
+  5003,
+  5004,
+  5005,
+  5006,
+  5007,
+  5008,
+  5009
+ ],
+ "seeds_per_pass": 2,
+ "min_wins": 8,
+ "models": {
+  "T027": {
+   "config": {
+    "hidden": [
+     128,
+     128
+    ],
+    "dropout": 0.05,
+    "batch_norm": false,
+    "optimizer": "adam",
+    "lr": 0.0036,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "scheduler": "none",
+    "batch_size": 16,
+    "epochs": 150,
+    "early_stopping": 25,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "T027"
+   },
+   "ema": false,
+   "cross_fitted": {
+    "mean": {
+     "pr_auc": 0.9051928257195667,
+     "fn": 45.55,
+     "fp": 44.25,
+     "cost": 499.75
+    },
+    "passes": [
+     {
+      "pr_auc": 0.909303091635888,
+      "fn": 45.5,
+      "fp": 34.0,
+      "cost": 489.0
+     },
+     {
+      "pr_auc": 0.9046821103546586,
+      "fn": 47.5,
+      "fp": 25.5,
+      "cost": 500.5
+     },
+     {
+      "pr_auc": 0.9024533786127966,
+      "fn": 46.0,
+      "fp": 27.5,
+      "cost": 487.5
+     },
+     {
+      "pr_auc": 0.908981233852624,
+      "fn": 45.0,
+      "fp": 42.0,
+      "cost": 492.0
+     },
+     {
+      "pr_auc": 0.9004745163613538,
+      "fn": 45.0,
+      "fp": 60.5,
+      "cost": 510.5
+     },
+     {
+      "pr_auc": 0.9035326502809744,
+      "fn": 46.0,
+      "fp": 46.0,
+      "cost": 506.0
+     },
+     {
+      "pr_auc": 0.9068358555245806,
+      "fn": 46.5,
+      "fp": 42.5,
+      "cost": 507.5
+     },
+     {
+      "pr_auc": 0.9061371980018887,
+      "fn": 41.5,
+      "fp": 54.0,
+      "cost": 469.0
+     },
+     {
+      "pr_auc": 0.9035130235428078,
+      "fn": 45.5,
+      "fp": 75.0,
+      "cost": 530.0
+     },
+     {
+      "pr_auc": 0.9060151990280947,
+      "fn": 47.0,
+      "fp": 35.5,
+      "cost": 505.5
+     }
+    ]
+   },
+   "per_pass": {
+    "mean": {
+     "threshold": 0.21600000000000003,
+     "fn": 44.05,
+     "fp": 37.4,
+     "cost": 477.9
+    },
+    "passes": [
+     [
+      {
+       "threshold": 0.2,
+       "fn": 42,
+       "fp": 35,
+       "cost": 455.0
+      },
+      {
+       "threshold": 0.21,
+       "fn": 44,
+       "fp": 37,
+       "cost": 477.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.18,
+       "fn": 45,
+       "fp": 35,
+       "cost": 485.0
+      },
+      {
+       "threshold": 0.22,
+       "fn": 46,
+       "fp": 22,
+       "cost": 482.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.22,
+       "fn": 45,
+       "fp": 27,
+       "cost": 477.0
+      },
+      {
+       "threshold": 0.24,
+       "fn": 44,
+       "fp": 32,
+       "cost": 472.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.16,
+       "fn": 43,
+       "fp": 35,
+       "cost": 465.0
+      },
+      {
+       "threshold": 0.32,
+       "fn": 44,
+       "fp": 28,
+       "cost": 468.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.19,
+       "fn": 47,
+       "fp": 36,
+       "cost": 506.0
+      },
+      {
+       "threshold": 0.13,
+       "fn": 39,
+       "fp": 91,
+       "cost": 481.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.12,
+       "fn": 42,
+       "fp": 63,
+       "cost": 483.0
+      },
+      {
+       "threshold": 0.17,
+       "fn": 44,
+       "fp": 43,
+       "cost": 483.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.24,
+       "fn": 45,
+       "fp": 31,
+       "cost": 481.0
+      },
+      {
+       "threshold": 0.22,
+       "fn": 43,
+       "fp": 40,
+       "cost": 470.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.28,
+       "fn": 45,
+       "fp": 19,
+       "cost": 469.0
+      },
+      {
+       "threshold": 0.13,
+       "fn": 38,
+       "fp": 76,
+       "cost": 456.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.32,
+       "fn": 46,
+       "fp": 22,
+       "cost": 482.0
+      },
+      {
+       "threshold": 0.27,
+       "fn": 47,
+       "fp": 20,
+       "cost": 490.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.22,
+       "fn": 45,
+       "fp": 31,
+       "cost": 481.0
+      },
+      {
+       "threshold": 0.28,
+       "fn": 47,
+       "fp": 25,
+       "cost": 495.0
+      }
+     ]
+    ]
+   },
+   "final_threshold": 0.21
+  },
+  "current": {
+   "config": {
+    "hidden": [
+     64,
+     32
+    ],
+    "dropout": 0.0,
+    "batch_norm": false,
+    "optimizer": "adam",
+    "lr": 0.003,
+    "momentum": 0.9,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "batch_size": 32,
+    "epochs": 150,
+    "early_stopping": 25,
+    "class_weight": false,
+    "engineered": true,
+    "seed": 42,
+    "label": "Final (B)"
+   },
+   "ema": false,
+   "cross_fitted": {
+    "mean": {
+     "pr_auc": 0.8985781031861416,
+     "fn": 47.9,
+     "fp": 53.45,
+     "cost": 532.45
+    },
+    "passes": [
+     {
+      "pr_auc": 0.9042228117637358,
+      "fn": 48.0,
+      "fp": 30.0,
+      "cost": 510.0
+     },
+     {
+      "pr_auc": 0.8982097866097032,
+      "fn": 51.5,
+      "fp": 55.5,
+      "cost": 570.5
+     },
+     {
+      "pr_auc": 0.8961312553274035,
+      "fn": 48.0,
+      "fp": 39.5,
+      "cost": 519.5
+     },
+     {
+      "pr_auc": 0.8972828550895555,
+      "fn": 50.5,
+      "fp": 27.5,
+      "cost": 532.5
+     },
+     {
+      "pr_auc": 0.892909435080971,
+      "fn": 46.5,
+      "fp": 72.0,
+      "cost": 537.0
+     },
+     {
+      "pr_auc": 0.8970784519360778,
+      "fn": 48.0,
+      "fp": 52.0,
+      "cost": 532.0
+     },
+     {
+      "pr_auc": 0.9022985357652263,
+      "fn": 45.5,
+      "fp": 53.5,
+      "cost": 508.5
+     },
+     {
+      "pr_auc": 0.8971729107463009,
+      "fn": 51.5,
+      "fp": 47.0,
+      "cost": 562.0
+     },
+     {
+      "pr_auc": 0.9028765775465191,
+      "fn": 45.0,
+      "fp": 75.5,
+      "cost": 525.5
+     },
+     {
+      "pr_auc": 0.8975984119959243,
+      "fn": 44.5,
+      "fp": 82.0,
+      "cost": 527.0
+     }
+    ]
+   },
+   "per_pass": {
+    "mean": {
+     "threshold": 0.2045,
+     "fn": 44.9,
+     "fp": 55.4,
+     "cost": 504.4
+    },
+    "passes": [
+     [
+      {
+       "threshold": 0.14,
+       "fn": 42,
+       "fp": 75,
+       "cost": 495.0
+      },
+      {
+       "threshold": 0.3,
+       "fn": 46,
+       "fp": 16,
+       "cost": 476.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.21,
+       "fn": 49,
+       "fp": 28,
+       "cost": 518.0
+      },
+      {
+       "threshold": 0.16,
+       "fn": 47,
+       "fp": 66,
+       "cost": 536.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.21,
+       "fn": 45,
+       "fp": 56,
+       "cost": 506.0
+      },
+      {
+       "threshold": 0.35,
+       "fn": 47,
+       "fp": 29,
+       "cost": 499.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.41,
+       "fn": 49,
+       "fp": 20,
+       "cost": 510.0
+      },
+      {
+       "threshold": 0.2,
+       "fn": 48,
+       "fp": 31,
+       "cost": 511.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.18,
+       "fn": 47,
+       "fp": 46,
+       "cost": 516.0
+      },
+      {
+       "threshold": 0.12,
+       "fn": 41,
+       "fp": 101,
+       "cost": 511.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.24,
+       "fn": 47,
+       "fp": 41,
+       "cost": 511.0
+      },
+      {
+       "threshold": 0.23,
+       "fn": 47,
+       "fp": 29,
+       "cost": 499.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.16,
+       "fn": 42,
+       "fp": 49,
+       "cost": 469.0
+      },
+      {
+       "threshold": 0.15,
+       "fn": 41,
+       "fp": 86,
+       "cost": 496.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.17,
+       "fn": 45,
+       "fp": 61,
+       "cost": 511.0
+      },
+      {
+       "threshold": 0.28,
+       "fn": 49,
+       "fp": 30,
+       "cost": 520.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.13,
+       "fn": 39,
+       "fp": 113,
+       "cost": 503.0
+      },
+      {
+       "threshold": 0.15,
+       "fn": 42,
+       "fp": 60,
+       "cost": 480.0
+      }
+     ],
+     [
+      {
+       "threshold": 0.15,
+       "fn": 41,
+       "fp": 91,
+       "cost": 501.0
+      },
+      {
+       "threshold": 0.15,
+       "fn": 44,
+       "fp": 80,
+       "cost": 520.0
+      }
+     ]
+    ]
+   },
+   "final_threshold": 0.16
+  }
+ },
+ "cross_fitted": {
+  "wins": 9,
+  "accepted": true
+ },
+ "per_pass": {
+  "wins": 10,
+  "accepted": true
+ },
+ "winner": "T027"
+}

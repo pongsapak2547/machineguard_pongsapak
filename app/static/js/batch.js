@@ -84,7 +84,7 @@ function renderLevels() {
       <span><b>${p.action}</b><small>${rule[n]}</small></span>
       <span class="n">${fmt(list.length)}<small>${S.hasLabel ? `เสียจริง ${fmt(failed)}` : "เครื่อง"}</small></span></button>`;
   }).join("");
-  $("level-why").innerHTML = `<b>เกณฑ์มาจากไหน:</b> ${Math.round(S.info.threshold * 100)}% คือเกณฑ์ที่ต้นทุนรวม ${S.info.cost.missed_failure}:${S.info.cost.false_alarm} ต่ำสุดบนชุด Validation`
+  $("level-why").innerHTML = `<b>เกณฑ์มาจากไหน:</b> ${Math.round(S.info.threshold * 100)}% คือเกณฑ์ที่ต้นทุนรวม ${S.info.cost.missed_failure}:${S.info.cost.false_alarm} ต่ำสุดจาก out-of-fold ของ train + Validation`
     + ` · ${w.limit} นาที เพราะเครื่องที่เสียจากเครื่องมือสึกในชุดเทรนและ Validation อยู่ในช่วงนี้ ${w.wear_failures_covered} จาก ${w.wear_failures} เครื่อง`
     + ` แต่คิดเป็นแค่ ${(w.wear_failures_covered / w.machines * 100).toFixed(1)}% ของเครื่องที่สึกเท่านี้ จึงให้วางแผนเปลี่ยนแทนการหยุดเครื่องทันที · P2 เป็นกฎเสริมนอกโมเดล ไม่นับในการแจ้งเตือนและต้นทุนด้านบน`;
 }

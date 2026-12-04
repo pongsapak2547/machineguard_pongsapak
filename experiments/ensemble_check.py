@@ -1,12 +1,12 @@
-"""Extra experiment: does averaging 5 MLPs with the final settings beat the single deployed MLP?
+"""Extra experiment: does averaging 5 MLPs beat a single one? Run with the first tuned MLP (64-32, 11 inputs).
 
     python -m experiments.ensemble_check
 
 Cross-validation numbers come from results/wider_search.json (run experiments.wider_search first). Then the 5 project
 seeds are trained as in train_final.py, the threshold is chosen on validation by the same cost rule, and both models
 are measured on the test set. Writes results/ensemble.json.
-The single MLP stays the deployed model; that was decided after both test results were known, so the test set does not
-prove that either model is better.
+The single MLP was kept; that was decided after both test results were known, so the test set does not prove that either
+model is better.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import torch
 
 from src.data import make_splits
 from src.train import metrics_at, train_model
-from train_final import FINAL, SEEDS, cost, pick_threshold
+from train_final import MLP11, SEEDS, cost, pick_threshold
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
@@ -31,7 +31,7 @@ def main():
     s = make_splits(engineered=True)
     val, test = [], []
     for seed in SEEDS:
-        model, _, _, proba = train_model(replace(FINAL, seed=seed), s)
+        model, _, _, proba = train_model(replace(MLP11, seed=seed), s)
         val.append(proba)
         test.append(model.predict_proba(torch.from_numpy(s.X_test)).numpy())
 
@@ -48,7 +48,7 @@ def main():
 
     saved = json.loads((RESULTS / "final.json").read_text(encoding="utf-8"))["test"]
     single = out["test"]["single"]
-    assert saved[f"final@{single['threshold']}"]["cost"] == single["cost"], "single MLP differs from results/final.json"
+    assert (saved["mlp11"]["threshold"], saved["mlp11"]["cost"]) == (single["threshold"], single["cost"]), "single MLP differs from results/final.json"
     (RESULTS / "ensemble.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     for part in ("cross_validation", "validation", "test"):
         for name in ("single", "ensemble"):

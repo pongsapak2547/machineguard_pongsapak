@@ -20,7 +20,7 @@ from sklearn.preprocessing import StandardScaler
 from experiments.run_experiments import _init_worker
 from src.data import Splits, make_splits
 from src.train import Config, train_model
-from train_final import COST_FN, COST_FP, FINAL
+from train_final import COST_FN, COST_FP, MLP11
 
 ROOT = Path(__file__).resolve().parents[1]
 REPEATS, FOLDS, WORKERS = 10, 5, 20
@@ -60,7 +60,7 @@ def alert_cost(folds: list[tuple[np.ndarray, np.ndarray]]) -> dict:
 def main():
     search = json.loads((ROOT / "results" / "random_search.json").read_text(encoding="utf-8"))
     best = search["samples"][0]["config"]
-    models = {"final": FINAL, "best_sample": Config(**{**best, "hidden": tuple(best["hidden"])})}
+    models = {"final": MLP11, "best_sample": Config(**{**best, "hidden": tuple(best["hidden"])})}
     splits = [(r, f) for r in range(REPEATS) for f in range(FOLDS)]
     with ProcessPoolExecutor(max_workers=WORKERS, initializer=_init_worker) as ex:
         runs = {name: list(ex.map(run_split, [(cfg, r, f) for r, f in splits])) for name, cfg in models.items()}

@@ -6,7 +6,8 @@ Steps (same as the Week 12 check-in):
   3. One-hot encode Type (L/M/H)
   4. Stratified 70/15/15 split (train / validation / test)
   5. StandardScaler fitted on the training set only
-Optional: physics-based feature engineering (temp diff, power, strain).
+Optional: physics-based feature engineering (temp diff, power, strain) and inputs built from the documented failure
+limits of the machines (strain_ratio, power_out, heat_risk, wear_200).
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+
+from .rules import HEAT_MIN_DIFF, HEAT_MIN_RPM, POWER_MAX, POWER_MIN, STRAIN_MAX, WEAR_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "ai4i2020.csv"
@@ -30,6 +33,7 @@ SENSOR_COLS = [
 ]
 TYPE_COLS = ["Type_H", "Type_L", "Type_M"]
 ENGINEERED_COLS = ["Temp diff [K]", "Power [W]", "Strain [min*Nm]"]
+RULE_COLS = ["strain_ratio", "power_out", "heat_risk", "wear_200"]
 TARGET = "Machine failure"
 LEAKAGE_COLS = ["TWF", "HDF", "PWF", "OSF", "RNF"]
 ID_COLS = ["UDI", "Product ID"]
@@ -55,18 +59,28 @@ def add_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def build_features(df: pd.DataFrame, engineered: bool) -> pd.DataFrame:
+def rule_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Inputs that use the failure limits of the dataset description (S. Matzka, 2020), from sensor values only."""
+    power = df["Torque [Nm]"] * df["Rotational speed [rpm]"] * 2 * np.pi / 60
+    diff = df["Process temperature [K]"] - df["Air temperature [K]"]
+    return pd.DataFrame({
+        "strain_ratio": df["Tool wear [min]"] * df["Torque [Nm]"] / df["Type"].map(STRAIN_MAX),
+        "power_out": ((power < POWER_MIN) | (power > POWER_MAX)).astype(float),
+        "heat_risk": ((diff < HEAT_MIN_DIFF) & (df["Rotational speed [rpm]"] < HEAT_MIN_RPM)).astype(float),
+        "wear_200": (df["Tool wear [min]"] >= WEAR_MAX).astype(float),
+    })
+
+
+def build_features(df: pd.DataFrame, engineered: bool, rules: bool = False) -> pd.DataFrame:
     """Turn a raw-format frame (sensor columns + Type) into model features."""
     out = df[SENSOR_COLS].astype(float).copy()
     for t in ("H", "L", "M"):
         out[f"Type_{t}"] = (df["Type"] == t).astype(float)
     if engineered:
         out = add_engineered_features(out)
+    if rules:
+        out = pd.concat([out, rule_features(df)], axis=1)
     return out
-
-
-def feature_names(engineered: bool) -> list[str]:
-    return SENSOR_COLS + TYPE_COLS + (ENGINEERED_COLS if engineered else [])
 
 
 @dataclass
@@ -89,9 +103,9 @@ def split_raw(seed: int = SPLIT_SEED) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     return tr, va, te
 
 
-def make_splits(engineered: bool = False, seed: int = SPLIT_SEED) -> Splits:
+def make_splits(engineered: bool = False, rules: bool = False, seed: int = SPLIT_SEED) -> Splits:
     tr, va, te = split_raw(seed)
-    X_tr, X_va, X_te = (build_features(d, engineered) for d in (tr, va, te))
+    X_tr, X_va, X_te = (build_features(d, engineered, rules) for d in (tr, va, te))
     y_tr, y_va, y_te = (d[TARGET].values.astype(np.float32) for d in (tr, va, te))
 
     scaler = StandardScaler().fit(X_tr.values)  # fit on train only

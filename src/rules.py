@@ -1,7 +1,7 @@
 """Physical failure rules of the AI4I 2020 machines.
 
-The rules explain WHY a machine is at risk (web app, error analysis).
-They are never a model input and never change the predicted probability.
+The limits are used twice: src.data.rule_features turns them into 4 of the 15 model inputs, and check() explains WHY a
+machine is at risk (web app, error analysis). check() itself never changes the predicted probability.
 Limits come from the dataset description (S. Matzka, 2020).
 """
 from __future__ import annotations
