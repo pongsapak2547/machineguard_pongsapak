@@ -79,8 +79,9 @@ def main():
 
     for r in [final, *samples[:10]]:
         c = r["config"]
-        print(f"{r['label']:6s} {r['pr_auc']['mean']:.4f} ± {r['pr_auc']['std']:.4f}  {c['hidden']} {c['optimizer']} lr {c['lr']:g} "
-              f"bs {c['batch_size']} do {c['dropout']} wd {c['weight_decay']:g} bn {c['batch_norm']} {c['scheduler']}")
+        print(f"{r['label']:6s} {r['pr_auc']['mean']:.4f} ± {r['pr_auc']['std']:.4f}  {c['hidden']} {c['optimizer']} "
+              f"lr {c['lr']:g} bs {c['batch_size']} do {c['dropout']} wd {c['weight_decay']:g} "
+              f"bn {c['batch_norm']} {c['scheduler']}")
     print("samples above the final model:", out["samples_above_final"])
     for k, v in kfold.items():
         print(f"5-Fold {k}: {v['pr_auc']['mean']:.4f} ± {v['pr_auc']['std']:.4f}")

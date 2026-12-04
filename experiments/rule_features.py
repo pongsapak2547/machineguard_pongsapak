@@ -80,7 +80,8 @@ def check_rules(d: pd.DataFrame) -> dict:
     bins = pd.cut(wear[window], [199, 209, 219, 229, 239, 260])
     out["TWF"] = {"n": int(twf.sum()), "wear_min": int(wear[twf == 1].min()), "wear_max": int(wear[twf == 1].max()),
                   "rows_wear_200_plus": int(window.sum()), "failed_there": int(twf[window].sum()),
-                  "by_wear": {str(k): [int(g.sum()), len(g)] for k, g in pd.Series(twf[window]).groupby(bins.values, observed=True)},
+                  "by_wear": {str(k): [int(g.sum()), len(g)]
+                              for k, g in pd.Series(twf[window]).groupby(bins.values, observed=True)},
                   "predictable_in_window": shuffle_test(sensors[window], twf[window])}
     rnf = d["RNF"].values
     out["RNF"] = {"n": int(rnf.sum()), "labelled_as_failure": int((y & (rnf == 1)).sum()),

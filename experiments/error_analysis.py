@@ -76,7 +76,8 @@ def main():
         "miss_types": miss_types, "type_totals": type_totals,
         "false_alarm_flag_counts": fp_flag_counts,
         "false_alarms_with_any_flag": fp_with_flag,
-        "false_alarm_tool_wear": {"min": min(fp_wear), "median": float(np.median(fp_wear)), "max": max(fp_wear)} if fp_wear else None,
+        "false_alarm_tool_wear": {"min": min(fp_wear), "median": float(np.median(fp_wear)), "max": max(fp_wear)}
+        if fp_wear else None,
         "miss_prob_max": max((r["probability"] for r in misses), default=None),
         "miss_wear_min": min((r["tool_wear"] for r in misses), default=None),
         "miss_only_wear_flag": sum(1 for r in misses if r["flags"] and all(f["key"] == "wear" for f in r["flags"])),
@@ -92,10 +93,12 @@ def main():
     print(json.dumps({k: v for k, v in out.items() if k not in ("misses", "top_false_alarms")}, ensure_ascii=False, indent=1))
     print("MISSES")
     for r in misses:
-        print(r["id"], r["type"], r["air_temp"], r["process_temp"], r["rpm"], r["torque"], r["tool_wear"], r["probability"], r["failure_types"], r["flags"])
+        print(r["id"], r["type"], r["air_temp"], r["process_temp"], r["rpm"], r["torque"], r["tool_wear"],
+              r["probability"], r["failure_types"], r["flags"])
     print("TOP FP")
     for r in top_fp:
-        print(r["id"], r["type"], r["air_temp"], r["process_temp"], r["rpm"], r["torque"], r["tool_wear"], r["probability"], r["flags"])
+        print(r["id"], r["type"], r["air_temp"], r["process_temp"], r["rpm"], r["torque"], r["tool_wear"],
+              r["probability"], r["flags"])
 
 
 if __name__ == "__main__":

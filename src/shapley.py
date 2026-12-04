@@ -44,7 +44,8 @@ class ExactShapley:
             for k, cols in enumerate(self.groups):
                 columns[:, cols] = (combos >> k & 1).astype(bool)[:, None]
             rows, row = torch.from_numpy(self.background[bits == mask]), torch.from_numpy(x)
-            value = [self.model(torch.where(part[:, None, :], row, rows).reshape(-1, len(x))).reshape(len(part), -1).double().sum(dim=1)
+            value = [self.model(torch.where(part[:, None, :], row, rows).reshape(-1, len(x)))
+                     .reshape(len(part), -1).double().sum(dim=1)
                      for part in torch.from_numpy(columns).split(CHUNK)]
             total += torch.cat(value).numpy()[where]
         value = total / len(self.background)

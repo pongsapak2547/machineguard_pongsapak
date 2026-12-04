@@ -65,7 +65,8 @@ def main(suffix: str = ""):
         print(k, out["alerts"][k], out["levels"][k])
 
     ink, grid = "#52514e", "#e6e5e0"
-    plt.rcParams.update({"figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "axes.edgecolor": grid, "axes.labelcolor": ink,
+    plt.rcParams.update({"figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "axes.edgecolor": grid,
+                         "axes.labelcolor": ink,
                          "xtick.color": ink, "ytick.color": ink, "axes.grid": True, "grid.color": grid, "axes.axisbelow": True,
                          "axes.spines.top": False, "axes.spines.right": False, "axes.titlelocation": "left"})
     order = np.argsort(-true)
@@ -76,7 +77,8 @@ def main(suffix: str = ""):
         ax.plot(seeds.mean(axis=0)[order], "o", color="#2a78d6", markersize=5, markeredgecolor="#fcfcfb",
                 label="Predicted (mean of 5 seeds)")
         ax.axhline(P1, color="#eb6834", linestyle="--", linewidth=1.2, label="P1 limit (30 cycles)")
-        ax.set_title(f"{name(k, data['models'][k])}\nRMSE {s['rmse']['mean']:.1f}, MAE {s['mae']['mean']:.1f} cycles", fontsize=11, weight="bold")
+        ax.set_title(f"{name(k, data['models'][k])}\nRMSE {s['rmse']['mean']:.1f}, MAE {s['mae']['mean']:.1f} cycles",
+                     fontsize=11, weight="bold")
         ax.set_xlabel("100 test engines, longest life left first")
     axes[0].set_ylabel("Cycles left (RUL)")
     fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="lower center", ncols=3, fontsize=10)

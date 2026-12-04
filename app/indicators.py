@@ -1,8 +1,7 @@
 """Indicator cards that tell the technician which physical quantity is abnormal."""
 from __future__ import annotations
 
-from src.rules import (HEAT_MIN_DIFF, HEAT_MIN_RPM, NEAR, OK, POWER_MAX, POWER_MIN, RISK, WATCH, WEAR_MAX, check,
-                       measure)
+from src.rules import (HEAT_MIN_DIFF, HEAT_MIN_RPM, NEAR, POWER_MAX, POWER_MIN, RISK, WATCH, WEAR_MAX, check, measure)
 
 
 def _heat_severity(diff: float, rpm: float, status: str) -> float:

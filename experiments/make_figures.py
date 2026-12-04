@@ -247,7 +247,8 @@ save(fig, "fig12_random_search.png")
 
 # ---------------------------------------------------------------- fig 13: from 11 to 15 inputs
 steps = json.loads((ROOT / "models" / "analysis.json").read_text(encoding="utf-8"))["features"]["steps"]
-names = ["MLP 64-32\n11 inputs", "+ strain_ratio\n(12 inputs)", "+ all 4 rule inputs\n(15 inputs)", "Re-tuned 128-128\n(final, T027)"]
+names = ["MLP 64-32\n11 inputs", "+ strain_ratio\n(12 inputs)", "+ all 4 rule inputs\n(15 inputs)",
+         "Re-tuned 128-128\n(final, T027)"]
 fig, ax = plt.subplots(figsize=(7.5, 3.4))
 missed, false = [r["fn"] * 10 for r in steps], [r["fp"] for r in steps]
 ax.bar(range(len(steps)), missed, color=BLUE, width=0.6, label="10 x missed")

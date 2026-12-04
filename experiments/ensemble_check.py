@@ -48,7 +48,8 @@ def main():
 
     saved = json.loads((RESULTS / "final.json").read_text(encoding="utf-8"))["test"]
     single = out["test"]["single"]
-    assert (saved["mlp11"]["threshold"], saved["mlp11"]["cost"]) == (single["threshold"], single["cost"]), "single MLP differs from results/final.json"
+    assert (saved["mlp11"]["threshold"], saved["mlp11"]["cost"]) == (single["threshold"], single["cost"]), (
+        "single MLP differs from results/final.json")
     (RESULTS / "ensemble.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     for part in ("cross_validation", "validation", "test"):
         for name in ("single", "ensemble"):

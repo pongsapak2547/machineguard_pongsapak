@@ -21,7 +21,8 @@ for f in (d / name for d in FONT_DIRS for name in ("THSarabunNew.ttf", "THSarabu
     if f.exists():
         font_manager.fontManager.addfont(str(f))
 plt.rcParams.update({"font.family": "TH Sarabun New", "font.size": 15, "axes.spines.top": False,
-                     "axes.spines.right": False, "axes.edgecolor": "#888888", "savefig.dpi": 300, "savefig.bbox": "tight", "savefig.pad_inches": 0.04})
+                     "axes.spines.right": False, "axes.edgecolor": "#888888", "savefig.dpi": 300,
+                     "savefig.bbox": "tight", "savefig.pad_inches": 0.04})
 
 p1 = json.loads((ROOT / "results" / "phase1.json").read_text())
 an = json.loads((ROOT / "models" / "analysis.json").read_text(encoding="utf-8"))
@@ -47,7 +48,8 @@ rows = [
     ("Class weight", pr("class_weight", "Class weight (balanced)")),
     ("Feature engineering", pr("features", "11 features (+ engineered)")),
     ("MLP 64-32 (11 features)", next(r["pr_auc_mean"] for r in an["combos"] if r["key"] == "b")),
-    ("โมเดลสุดท้าย (15 features)", json.loads((ROOT / "models" / "summary.json").read_text(encoding="utf-8"))["journey"][-1]["pr_auc"]),
+    ("โมเดลสุดท้าย (15 features)",
+     json.loads((ROOT / "models" / "summary.json").read_text(encoding="utf-8"))["journey"][-1]["pr_auc"]),
 ]
 hl = {"MLP 64-32 (11 features)", "โมเดลสุดท้าย (15 features)"}
 
@@ -86,7 +88,8 @@ for ax, key, title in [(axes[0], "baseline", "ก่อน Tuning: Baseline"), (
                 textcoords="offset points", ha="center", fontsize=12, color="#2F5D8A")
     if key == "final":
         ax.axvline(lc["stopped_epoch"], color="#555555", linestyle=":", linewidth=1)
-        ax.text(lc["stopped_epoch"] - 1, 0.12, f"Early Stopping\nหยุด epoch {lc['stopped_epoch']}", ha="right", fontsize=12, color="#555555")
+        ax.text(lc["stopped_epoch"] - 1, 0.12, f"Early Stopping\nหยุด epoch {lc['stopped_epoch']}",
+                ha="right", fontsize=12, color="#555555")
     ax.set_title(title, fontsize=14)
     ax.set_xlabel("Epoch")
     ax.set_ylim(0, 0.2)

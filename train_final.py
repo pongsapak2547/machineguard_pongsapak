@@ -121,13 +121,16 @@ def main():
             model, _, vm, _ = train_model(replace(c, seed=seed), splits[k])
             m = metrics_at(y, model.predict_proba(torch.from_numpy(splits[k].X_test)).numpy(), thresholds[k])
             ms.append({"seed": seed, **m, "cost": cost(m), "val_pr_auc": vm["pr_auc"]})
-        report["test_5seeds"][k] = {"runs": ms, **{x: {"mean": float(np.mean([m[x] for m in ms])), "std": float(np.std([m[x] for m in ms]))}
-                                                   for x in ("f1", "recall", "precision", "pr_auc", "tp", "fp", "fn", "cost", "val_pr_auc")}}
+        report["test_5seeds"][k] = {
+            "runs": ms,
+            **{x: {"mean": float(np.mean([m[x] for m in ms])), "std": float(np.std([m[x] for m in ms]))}
+               for x in ("f1", "recall", "precision", "pr_auc", "tp", "fp", "fn", "cost", "val_pr_auc")}}
 
     report["pr_curve"] = {}
     for k in plans:
         pr, rc, _ = precision_recall_curve(y, proba[k])
-        report["pr_curve"][k] = {"precision": pr.tolist(), "recall": rc.tolist(), "ap": float(average_precision_score(y, proba[k]))}
+        report["pr_curve"][k] = {"precision": pr.tolist(), "recall": rc.tolist(),
+                                 "ap": float(average_precision_score(y, proba[k]))}
 
     # ---- 4. K-fold sanity check (train + validation only) -----------------------------------
     report["kfold5"] = {k: kfold_check(c) for k, c in plans.items()}
@@ -144,8 +147,8 @@ def main():
 
     print("\n== TEST (seed 42) ==")
     for k, m in test.items():
-        print(f"{k:14s} t {m['threshold']:.2f} F1 {m['f1']:.3f} R {m['recall']:.3f} P {m['precision']:.3f} PR-AUC {m['pr_auc']:.3f} "
-              f"TP {m['tp']} FN {m['fn']} FP {m['fp']} cost {m['cost']:.0f}")
+        print(f"{k:14s} t {m['threshold']:.2f} F1 {m['f1']:.3f} R {m['recall']:.3f} P {m['precision']:.3f} "
+              f"PR-AUC {m['pr_auc']:.3f} TP {m['tp']} FN {m['fn']} FP {m['fp']} cost {m['cost']:.0f}")
     print("\n== TEST 5 seeds ==")
     for k, d in report["test_5seeds"].items():
         print(k, {x: f"{v['mean']:.3f}±{v['std']:.3f}" for x, v in d.items() if x != "runs"}, [r["cost"] for r in d["runs"]])

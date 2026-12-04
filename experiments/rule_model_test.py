@@ -17,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import StandardScaler
 
 from experiments.rule_features import CAUSES
 from src.data import SENSOR_COLS, TARGET, make_splits, rule_features, split_raw
@@ -66,8 +65,10 @@ def main():
             m = metrics_at(yy, p, t)
             res[part] = {**m, "cost": cost(m)}
         alarm, failed = pt >= t, y[2] == 1
-        res["caught_by_cause"] = {c: [int((alarm & failed & (d[c] == 1)).sum()), int((failed & (d[c] == 1)).sum())] for c in CAUSES}
-        res["no_cause"] = [int((alarm & failed & (d[CAUSES].sum(axis=1) == 0)).sum()), int((failed & (d[CAUSES].sum(axis=1) == 0)).sum())]
+        res["caught_by_cause"] = {c: [int((alarm & failed & (d[c] == 1)).sum()), int((failed & (d[c] == 1)).sum())]
+                                  for c in CAUSES}
+        res["no_cause"] = [int((alarm & failed & (d[CAUSES].sum(axis=1) == 0)).sum()),
+                           int((failed & (d[CAUSES].sum(axis=1) == 0)).sum())]
         for key, mask in (("missed", ~alarm & failed), ("false_alarms", alarm & ~failed)):
             rows = d[mask].assign(proba=pt[mask]).sort_values("proba", ascending=False)
             res[key] = [{"product_id": r["Product ID"], **{c: float(r[c]) for c in SENSOR_COLS}, "proba": float(r["proba"]),

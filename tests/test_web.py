@@ -89,7 +89,8 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.upload(raw=raw).get_json()["rows"][0]["id"], "เครื่อง1")
 
     def test_unreadable_files_return_400(self):
-        files = {"empty": b"", "binary": b"PK\x03\x04\x00\xff\xfe", "no rows": HEADER.encode(), "missing column": b"Type,rpm\nL,1500\n"}
+        files = {"empty": b"", "binary": b"PK\x03\x04\x00\xff\xfe", "no rows": HEADER.encode(),
+                 "missing column": b"Type,rpm\nL,1500\n"}
         for name, raw in files.items():
             with self.subTest(name):
                 self.assertEqual(self.upload(raw=raw).status_code, 400)

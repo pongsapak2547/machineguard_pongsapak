@@ -22,7 +22,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
 from experiments.rule_features import oof_threshold
@@ -98,9 +97,12 @@ def compare(s, final_test: dict) -> dict:
     m_lr = metrics_at(s.y_test, p_lr, t_lr)
     rules = cv["part1"]["rules_alone"]
     rows = [("lr", "Logistic Regression", "15 features", {**m_lr, "cost": cost(m_lr)}, float(lr_cost)),
-            ("mlp11", "MLP ตัวแรก (64-32)", "11 features", test["mlp11"]["test"], cv["part2"]["mlp base"]["single"]["mean"]["cost"]),
-            ("rf", "Random Forest", "15 features, 300 ต้น", test["rf15"]["test"], cv["part2"]["rf all4"]["single"]["mean"]["cost"]),
-            ("rules", "กฎ 3 ข้อ (ไม่ใช้โมเดล)", "HDF, PWF, OSF ตามเอกสาร", test["rules"]["test"], rules["fn"] * COST_FN + rules["fp"] * COST_FP),
+            ("mlp11", "MLP ตัวแรก (64-32)", "11 features", test["mlp11"]["test"],
+             cv["part2"]["mlp base"]["single"]["mean"]["cost"]),
+            ("rf", "Random Forest", "15 features, 300 ต้น", test["rf15"]["test"],
+             cv["part2"]["rf all4"]["single"]["mean"]["cost"]),
+            ("rules", "กฎ 3 ข้อ (ไม่ใช้โมเดล)", "HDF, PWF, OSF ตามเอกสาร", test["rules"]["test"],
+             rules["fn"] * COST_FN + rules["fp"] * COST_FP),
             ("final", "MLP (โมเดลสุดท้าย)", "15 features, 128-128", test["T027"]["test"],
              confirm["models"]["T027"]["cross_fitted"]["mean"]["cost"])]
     return {"rows": [{"key": k, "model": name, "note": note, "cv_cost": cv_cost,
@@ -120,7 +122,8 @@ def feature_steps() -> dict:
                       {"label": "+ ครบ 4 features (15 features)", **pick(part2["mlp all4"]["single"]["mean"])},
                       {"label": "จูนใหม่: 128-128 (T027)", **pick(tuning["stage2"]["T027"]["mean"])}],
             "tuned_settings": tuning["n_samples"],
-            "confirm": {"before": pick(models["current"]["cross_fitted"]["mean"]), "after": pick(models["T027"]["cross_fitted"]["mean"]),
+            "confirm": {"before": pick(models["current"]["cross_fitted"]["mean"]),
+                        "after": pick(models["T027"]["cross_fitted"]["mean"]),
                         "wins": confirm["cross_fitted"]["wins"]}}
 
 
@@ -178,7 +181,8 @@ def main():
     print("saved", path)
     print("\n== combos (val PR-AUC, 5 seeds) ==")
     for r in out["combos"]:
-        print(f"{r['key']:3s} {r['pr_auc_mean']:.4f} ± {r['pr_auc_std']:.4f}  F1 {r['f1_mean']:.3f}  ep {r['epochs_run_mean']:.0f}  {r['label']}")
+        print(f"{r['key']:3s} {r['pr_auc_mean']:.4f} ± {r['pr_auc_std']:.4f}  F1 {r['f1_mean']:.3f}  "
+              f"ep {r['epochs_run_mean']:.0f}  {r['label']}")
     print("\n== confusion ==", out["confusion"])
     print("\n== by failure ==")
     for r in by:
