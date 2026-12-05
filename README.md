@@ -18,7 +18,7 @@
 
 | อยากดู | ไปที่ |
 |---|---|
-| รายงาน (5 หน้า) และสไลด์นำเสนอ | [รายงาน PDF](docs/Xenu_CS461_Final_Report.pdf) · [สไลด์ PDF](docs/Xenu_CS461_Slides.pdf) · ไฟล์ Word/PowerPoint และแบบฟอร์มเสนอหัวข้ออยู่ใน [`docs/`](docs/) |
+| รายงาน (5 หน้า) และสไลด์นำเสนอ | [รายงาน PDF](docs/Xenu_CS461_Final_Report.pdf) · [สไลด์ PDF](docs/Xenu_CS461_Slides.pdf) · ไฟล์ Word อยู่ใน [`docs/`](docs/) |
 | ผลเทียบกับ Baseline | [ผลบนชุดทดสอบ](#ผลบนชุดทดสอบ-1500-เครื่อง-เสียจริง-51-เครื่อง) |
 | การเทียบ Optimizer, Learning rate และ Regularization | [Model Tuning & Optimization](#model-tuning--optimization) |
 | การเพิ่ม feature และที่มาของโมเดลสุดท้าย | [เพิ่ม feature ตามกลไกการเสีย](#เพิ่ม-feature-ตามกลไกการเสีย-แล้วจูนใหม่) |
@@ -258,7 +258,7 @@ machineguard_pongsapak/
 ├── models/                        model.pt, scaler.joblib, model_meta.json, summary.json, analysis.json, model.onnx และ mlp11/ (MLP ตัวแรก)
 ├── results/                       ผลดิบทุกการทดลอง (JSON และ CSV)
 ├── extension_lstm/                ส่วนเสริม: ทำนายอายุที่เหลือของเครื่องยนต์ด้วย MLP และ LSTM (NASA C-MAPSS)
-├── docs/                          รายงาน สไลด์ และแบบฟอร์มเสนอหัวข้อ (PDF, Word, PowerPoint)
+├── docs/                          รายงานและสไลด์ (PDF, Word)
 ├── figures/                       กราฟ PNG และภาพหน้าเว็บ
 ├── app/
 │   ├── app.py                     Flask routes
