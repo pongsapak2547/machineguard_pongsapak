@@ -42,7 +42,7 @@ async function upload(e) {
 function setBatch(data) {
   S.rows = data.rows.slice().sort((a, b) => b.probability - a.probability);
   S.hasLabel = S.rows.length > 0 && S.rows[0].actual !== null;
-  $("source").innerHTML = `ข้อมูล: <b>${esc(data.source)}</b> · ${fmt(S.rows.length)} เครื่อง` + (S.hasLabel ? ` · เสียจริง ${fmt(S.rows.filter((r) => r.actual === 1).length)} เครื่อง` : "") + (data.skipped ? ` · ข้ามแถวที่ข้อมูลไม่ครบ ${fmt(data.skipped)} แถว` : "");
+  $("source").innerHTML = `ข้อมูล: <b>${esc(data.source)}</b> · ${fmt(S.rows.length)} เครื่อง` + (S.hasLabel ? ` · เสียจริง ${fmt(S.rows.filter((r) => r.actual === 1).length)} เครื่อง` : "") + (data.skipped ? ` · ข้ามแถวที่ข้อมูลไม่ครบหรือค่าผิดช่วง ${fmt(data.skipped)} แถว` : "");
   $("download").disabled = false;
   const ts = []; for (let t = 0.01; t <= 0.9901; t += 0.01) ts.push(+t.toFixed(2));
   const pos = S.rows.filter((r) => r.actual === 1).length;

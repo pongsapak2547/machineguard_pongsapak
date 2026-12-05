@@ -78,6 +78,16 @@ class WebTest(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual((res.get_json()["skipped"], len(res.get_json()["rows"])), (4, 1))
 
+    def test_csv_rows_outside_the_form_limits_are_skipped(self):
+        res = self.upload(GOOD, "L,300,310,-500,40,10", "L,300,310,99999,40,10", "L,1000,310,1500,40,10", "L,300,310,1500,40,300")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual((res.get_json()["skipped"], len(res.get_json()["rows"])), (4, 1))
+
+    def test_whole_dataset_is_inside_the_limits(self):
+        raw = (ROOT / "data" / "ai4i2020.csv").read_bytes()
+        res = self.upload(raw=raw)
+        self.assertEqual((res.get_json()["skipped"], len(res.get_json()["rows"])), (0, 10000))
+
     def test_incomplete_labels_are_ignored(self):
         for label in ("inf", "", "2"):
             with self.subTest(label):

@@ -69,6 +69,8 @@ def parse_csv(raw: bytes) -> tuple[pd.DataFrame, int]:
     df["Type"] = df["Type"].astype(str).str.upper().str.strip()
     df[SENSOR_COLS] = df[SENSOR_COLS].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
     usable = df["Type"].isin(GRADES) & df[SENSOR_COLS].notna().all(axis=1)
+    for col, lo, hi in FIELDS.values():  # same limits as the single-machine form
+        usable &= df[col].between(lo, hi)
     skipped = int((~usable).sum())
     df = df[usable].reset_index(drop=True)
     if df.empty:
